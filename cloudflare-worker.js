@@ -362,12 +362,12 @@ export default {
     }
 
     if (url.pathname.startsWith('/api/arcade')) {
-      return env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), request));
+      return env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers: request.headers }));
     }
 
-    let res = await env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request.clone());
     if (res.status === 404 && url.pathname.startsWith('/arcade/')) {
-      res = await env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), request));
+      res = await env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers: request.headers }));
     }
     if (needsIsolation(url.pathname)) {
       const h = new Headers(res.headers);

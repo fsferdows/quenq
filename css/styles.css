@@ -873,48 +873,116 @@ h5 {
   box-sizing: border-box;
 }
 
-/* In-Place Pseudo-Fullscreen for iOS and Fallback */
+/* In-Place Pseudo-Fullscreen & Native Fullscreen (Cross-Device) */
 html.pseudo-fullscreen-active,
 body.pseudo-fullscreen-active {
   overflow: hidden !important;
   height: 100% !important;
 }
 
+.app-container:fullscreen,
+.app-container:-webkit-full-screen,
 .app-container.is-pseudo-fullscreen {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
+  inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
+  max-width: 100vw !important;
   max-height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   z-index: 999999 !important;
   background-color: #000 !important;
   border-radius: 0 !important;
   border: none !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
   box-sizing: border-box !important;
 }
 
-.app-container.is-pseudo-fullscreen #app-container-inner,
-.app-container.is-pseudo-fullscreen .app-iframe,
-.app-container.is-pseudo-fullscreen #game-iframe,
-.app-container.is-pseudo-fullscreen iframe,
-.app-container.is-pseudo-fullscreen #app-iframe,
-.app-container.is-pseudo-fullscreen canvas,
-.app-container.is-pseudo-fullscreen ruffle-player {
+.app-container:fullscreen:not([data-scaled-stage="true"]) > #app-container-inner,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > .app-iframe,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > #game-iframe,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > iframe,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > #app-iframe,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > #gta1-viewport,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > #gta2-viewport,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > .doom-iframe-container,
+.app-container:fullscreen:not([data-scaled-stage="true"]) > ruffle-player,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > #app-container-inner,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > .app-iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > #game-iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > #app-iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > #gta1-viewport,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > #gta2-viewport,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > .doom-iframe-container,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) > ruffle-player,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > #app-container-inner,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > .app-iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > #game-iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > #app-iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > #gta1-viewport,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > #gta2-viewport,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > .doom-iframe-container,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) > ruffle-player {
+  flex: 1 1 0% !important;
   width: 100% !important;
   height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
   max-height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.app-container:fullscreen:not([data-scaled-stage="true"]) #app-container-inner > iframe,
+.app-container:fullscreen:not([data-scaled-stage="true"]) #app-container-inner > canvas,
+.app-container:fullscreen:not([data-scaled-stage="true"]) #app-container-inner > ruffle-player,
+.app-container:fullscreen:not([data-scaled-stage="true"]) .doom-iframe-container > iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) #app-container-inner > iframe,
+.app-container:-webkit-full-screen:not([data-scaled-stage="true"]) .doom-iframe-container > iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) #app-container-inner > iframe,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) #app-container-inner > canvas,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) #app-container-inner > ruffle-player,
+.app-container.is-pseudo-fullscreen:not([data-scaled-stage="true"]) .doom-iframe-container > iframe {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
   aspect-ratio: auto !important;
   border-radius: 0 !important;
   margin: 0 !important;
 }
 
-.app-container.is-pseudo-fullscreen .player-controls {
+.app-container:fullscreen .player-controls,
+.app-container:-webkit-full-screen .player-controls,
+.app-container.is-pseudo-fullscreen .player-controls,
+.app-container:fullscreen .mirror-bar,
+.app-container:-webkit-full-screen .mirror-bar,
+.app-container.is-pseudo-fullscreen .mirror-bar,
+.app-container:fullscreen .turbo-banner,
+.app-container:-webkit-full-screen .turbo-banner,
+.app-container.is-pseudo-fullscreen .turbo-banner,
+.app-container:fullscreen #current-mode-display,
+.app-container:-webkit-full-screen #current-mode-display,
+.app-container.is-pseudo-fullscreen #current-mode-display {
   display: none !important;
 }
 
@@ -1422,16 +1490,16 @@ body.pseudo-fullscreen-active {
    Cross-Device Responsive Grid & Viewport Rules
    =================================================== */
 @media screen and (max-width: 980px) {
-  .app-container {
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) {
     width: 96% !important;
     max-width: 100% !important;
     padding: 10px !important;
     margin: 8px auto !important;
   }
-  .app-container iframe,
-  .app-container #game-iframe,
-  .app-container #app-iframe,
-  .app-container .app-iframe {
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) iframe,
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #game-iframe,
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe,
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) .app-iframe {
     width: 100% !important;
     max-height: 70vh !important;
   }
@@ -1456,7 +1524,7 @@ body.pseudo-fullscreen-active {
   .header-line3 {
     font-size: 85%;
   }
-  .app-container {
+  .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) {
     width: 98% !important;
     padding: 6px !important;
   }
@@ -1516,18 +1584,18 @@ body.pseudo-fullscreen-active {
   body {
     overflow-x: hidden;
   }
-  html body #wrapper #main .app-container {
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box;
     padding: 8px !important;
   }
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) .app-iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-container-inner,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta1-viewport,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta2-viewport {
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #app-iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) .app-iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #app-container-inner,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #gta1-viewport,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #gta2-viewport {
     width: 100% !important;
     max-width: 100% !important;
     aspect-ratio: auto !important;
@@ -1535,8 +1603,8 @@ body.pseudo-fullscreen-active {
     min-height: 360px !important;
     max-height: 78dvh !important;
   }
-  html body #wrapper #main .app-container[data-portrait-game="true"] iframe,
-  html body #wrapper #main .app-container[data-portrait-game="true"] #app-iframe {
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen)[data-portrait-game="true"] iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen)[data-portrait-game="true"] #app-iframe {
     height: 78dvh !important;
     min-height: 520px !important;
     max-height: 820px !important;
@@ -1555,15 +1623,15 @@ body.pseudo-fullscreen-active {
 }
 
 @media screen and (max-height: 540px) and (orientation: landscape) {
-  html body #wrapper #main .app-container {
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) {
     padding: 6px !important;
   }
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) .app-iframe,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-container-inner,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta1-viewport,
-  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta2-viewport {
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #app-iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) .app-iframe,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #app-container-inner,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #gta1-viewport,
+  html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):not([data-scaled-stage="true"]) #gta2-viewport {
     aspect-ratio: auto !important;
     height: 82dvh !important;
     min-height: 240px !important;
@@ -1573,4 +1641,159 @@ body.pseudo-fullscreen-active {
     margin-top: 6px;
     padding: 6px 10px;
   }
+}
+
+/* ==========================================================================
+   Universal Responsive Fullscreen Guarantees (Mobile, Tablet, Laptop, PC)
+   ========================================================================== */
+iframe:fullscreen,
+iframe:-webkit-full-screen,
+.game-wrapper:fullscreen,
+.game-wrapper:-webkit-full-screen,
+.game-wrapper.is-pseudo-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  border: none !important;
+  background: #000 !important;
+}
+
+html body #wrapper #main .app-container:fullscreen,
+html body #wrapper #main .app-container:-webkit-full-screen,
+html body #wrapper #main .app-container.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  z-index: 999999 !important;
+}
+
+/* Canvas-first direct games (Doodle Jump, Flappy Bird) keep true aspect ratio without stretching */
+.app-container:fullscreen > canvas,
+.app-container:-webkit-full-screen > canvas,
+.app-container.is-pseudo-fullscreen > canvas {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  margin: 0 auto !important;
+  box-shadow: none !important;
+}
+
+/* Virtual Gamepad docks cleanly inside Fullscreen below the scaled viewport */
+.app-container:fullscreen .virtual-gamepad.is-visible,
+.app-container:-webkit-full-screen .virtual-gamepad.is-visible,
+.app-container.is-pseudo-fullscreen .virtual-gamepad.is-visible {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+  border-radius: 10px 10px 0 0 !important;
+}
+
+@media screen and (max-height: 540px) and (orientation: landscape) {
+  .app-container:fullscreen .virtual-gamepad.is-visible,
+  .app-container:-webkit-full-screen .virtual-gamepad.is-visible,
+  .app-container.is-pseudo-fullscreen .virtual-gamepad.is-visible {
+    padding: 4px 12px !important;
+    gap: 8px !important;
+  }
+  .app-container:fullscreen .virtual-gamepad.is-visible .vpad-dpad,
+  .app-container.is-pseudo-fullscreen .virtual-gamepad.is-visible .vpad-dpad {
+    grid-template-columns: repeat(3, 32px);
+    grid-template-rows: repeat(3, 32px);
+  }
+  .app-container:fullscreen .virtual-gamepad.is-visible .vpad-btn,
+  .app-container.is-pseudo-fullscreen .virtual-gamepad.is-visible .vpad-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .app-container:fullscreen .virtual-gamepad.is-visible .vpad-action-btn,
+  .app-container.is-pseudo-fullscreen .virtual-gamepad.is-visible .vpad-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Top-down canvas & DOM games inside wrapper fullscreen */
+.game-wrapper:fullscreen,
+.game-wrapper:-webkit-full-screen,
+.game-wrapper.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: env(safe-area-inset-top, 8px) env(safe-area-inset-right, 8px) env(safe-area-inset-bottom, 8px) env(safe-area-inset-left, 8px) !important;
+  box-sizing: border-box !important;
+}
+.game-wrapper:fullscreen .player-controls,
+.game-wrapper:-webkit-full-screen .player-controls,
+.game-wrapper.is-pseudo-fullscreen .player-controls,
+.game-wrapper:fullscreen > p,
+.game-wrapper:-webkit-full-screen > p,
+.game-wrapper.is-pseudo-fullscreen > p {
+  display: none !important;
+}
+.game-wrapper:fullscreen .hud,
+.game-wrapper:-webkit-full-screen .hud,
+.game-wrapper.is-pseudo-fullscreen .hud {
+  flex: 0 0 auto !important;
+  width: 100%;
+  margin: 2px auto 6px !important;
+  font-size: 14px !important;
+}
+.game-wrapper:fullscreen .touch-controls,
+.game-wrapper:-webkit-full-screen .touch-controls,
+.game-wrapper.is-pseudo-fullscreen .touch-controls,
+.game-wrapper:fullscreen .touch-pad,
+.game-wrapper:-webkit-full-screen .touch-pad,
+.game-wrapper.is-pseudo-fullscreen .touch-pad {
+  flex: 0 0 auto !important;
+  margin-top: 8px !important;
+}
+.game-wrapper:fullscreen #gameCanvas,
+.game-wrapper:-webkit-full-screen #gameCanvas,
+.game-wrapper.is-pseudo-fullscreen #gameCanvas {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-radius: 0 !important;
+  object-fit: contain !important;
+}
+.game-wrapper.is-pseudo-fullscreen .pseudo-exit-btn,
+.app-container.is-pseudo-fullscreen .pseudo-exit-btn {
+  display: inline-flex !important;
 }

@@ -30,6 +30,8 @@
     border-radius: 4px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     max-width: 100%;
+    height: auto;
+    touch-action: none;
   }
 </style>
 </head>
@@ -194,7 +196,7 @@
     if (state === 'DEAD') {
       restart();
     } else {
-      if (x < canvas.width / 2) player.vx = -player.speed;
+      if (x < rect.width / 2) player.vx = -player.speed;
       else player.vx = player.speed;
     }
   });

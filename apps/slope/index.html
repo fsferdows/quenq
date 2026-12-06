@@ -53,20 +53,28 @@
     }
     .steer-btn {
       flex: 1;
-      height: 60px;
+      height: 52px;
       background: linear-gradient(180deg, #1f2e26, #0e1a14);
       border: 2px solid #00ff66;
       border-radius: 10px;
       color: #00ff66;
-      font-size: 24px;
+      font-size: clamp(14px, 4vw, 20px);
       font-weight: bold;
+      white-space: nowrap;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       box-shadow: 0 0 15px rgba(0,255,102,0.2);
+    }
+    .game-wrapper:fullscreen .steer-btn,
+    .game-wrapper:-webkit-full-screen .steer-btn,
+    .game-wrapper.is-pseudo-fullscreen .steer-btn {
+      height: 44px;
+      font-size: 16px;
     }
     .steer-btn:active { background: #00ff66; color: #000; }
   </style>
@@ -95,7 +103,7 @@
       </div>
     </div>
 
-    <div class="game-wrapper">
+    <div class="game-wrapper" data-native-touch="true">
       <div class="hud">
         <div>SCORE: <span id="scoreVal" style="color:#00ff66;">0</span></div>
         <div>BEST: <span id="bestVal" style="color:#00e5ff;">0</span></div>
@@ -105,6 +113,9 @@
       <div class="touch-controls">
         <button class="steer-btn" id="btn-left">◀ STEER</button>
         <button class="steer-btn" id="btn-right">STEER ▶</button>
+      </div>
+      <div class="player-controls" style="justify-content:center;margin-top:12px;">
+        <a class="action-btn" href="#" id="fullscreen-btn"><svg viewBox="0 0 24 24"><path d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17H7V14H5V19H10V17Z"/></svg>Fullscreen</a>
       </div>
       <p style="font-size:12px; color:#8ea1a6; margin-top:10px;">Use Left / Right Arrows, A / D keys, or touch buttons to steer the ball!</p>
     </div>
@@ -311,5 +322,6 @@
     initGame();
     gameLoop();
   </script>
+  <script src="/js/common.js"></script>
 </body>
 </html>

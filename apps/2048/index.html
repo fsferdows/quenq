@@ -26,13 +26,22 @@
   .game-2048-wrap {
     width: 360px;
     max-width: 100%;
+    box-sizing: border-box;
     margin: 0 auto;
     background: #faf8ef;
     padding: 16px;
     border-radius: 6px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.2);
     user-select: none;
+    touch-action: none;
     font-family: 'Clear Sans', 'Helvetica Neue', Arial, sans-serif;
+  }
+  .app-container:fullscreen .game-2048-wrap,
+  .app-container:-webkit-full-screen .game-2048-wrap,
+  .app-container.is-pseudo-fullscreen .game-2048-wrap {
+    width: min(92vw, 78dvh, 520px);
+    padding: 16px;
+    margin: auto;
   }
   .header-2048 {
     display: flex;
@@ -66,17 +75,28 @@
     margin-top: 2px;
   }
   .grid-2048 {
-    width: 320px;
-    height: 320px;
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 1 / 1;
+    height: auto;
     margin: 0 auto;
     background: #bbada0;
     border-radius: 6px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
     grid-gap: 10px;
     padding: 10px;
     box-sizing: border-box;
     position: relative;
+  }
+  .app-container:fullscreen .grid-2048,
+  .app-container:-webkit-full-screen .grid-2048,
+  .app-container.is-pseudo-fullscreen .grid-2048 {
+    max-width: none;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
   }
   .tile-cell {
     background: rgba(238, 228, 218, 0.35);

@@ -97,7 +97,7 @@
       </div>
     </div>
 
-    <div class="game-wrapper">
+    <div class="game-wrapper" data-native-touch="true">
       <div class="hud">
         <div>Score: <span id="scoreVal" style="color:#2ed573;">0</span></div>
         <div>Best: <span id="bestVal" style="color:#ffa502;">0</span></div>
@@ -109,6 +109,9 @@
         <button class="t-btn t-left" id="btn-left">◀</button>
         <button class="t-btn t-down" id="btn-down">▼</button>
         <button class="t-btn t-right" id="btn-right">▶</button>
+      </div>
+      <div class="player-controls" style="justify-content:center;margin-top:12px;">
+        <a class="action-btn" href="#" id="fullscreen-btn"><svg viewBox="0 0 24 24"><path d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17H7V14H5V19H10V17Z"/></svg>Fullscreen</a>
       </div>
       <p style="font-size:12px; color:#a4b9be; margin-top:10px;">Use Arrow Keys / WASD or Touch D-Pad to move. Hop forward to score!</p>
     </div>
@@ -314,5 +317,6 @@
     initGame();
     gameLoop();
   </script>
+  <script src="/js/common.js"></script>
 </body>
 </html>

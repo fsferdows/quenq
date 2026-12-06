@@ -7,9 +7,31 @@
 // Global ad stub so external ad references fail silently
 window.adsbygoogle = window.adsbygoogle || [];
 
-// Prevent default jump for placeholder action buttons
+// Single authoritative capture-phase safeguard & delegated fullscreen controller
+window.__ogFullscreenToggle = null;
+window.__ogPseudoExit = null;
 document.addEventListener('click', function (e) {
-  const btn = e.target.closest('#fullscreen-btn, .action-btn[href="#"]');
+  const fsBtn = e.target.closest('#fullscreen-btn');
+  if (fsBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    if (typeof window.__ogFullscreenToggle === 'function') {
+      window.__ogFullscreenToggle();
+    }
+    return;
+  }
+  const exitBtn = e.target.closest('.pseudo-exit-btn');
+  if (exitBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    if (typeof window.__ogPseudoExit === 'function') {
+      window.__ogPseudoExit();
+    }
+    return;
+  }
+  const btn = e.target.closest('.action-btn[href="#"]');
   if (btn) {
     e.preventDefault();
   }
@@ -50,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
   const fullscreenBtn = document.getElementById('fullscreen-btn');
-  const container = document.querySelector('.app-container');
+  const container = document.querySelector('.app-container') || document.querySelector('.game-wrapper');
   const playerControls = document.querySelector('.player-controls');
 
   if (container) {
@@ -65,6 +87,26 @@ document.addEventListener('DOMContentLoaded', function () {
       container.appendChild(exitBtn);
     }
 
+    function notifyResize() {
+      try {
+        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+      } catch (_) {}
+    }
+
+    function focusGameStage() {
+      const iframeEl = container.querySelector('iframe');
+      if (iframeEl) {
+        try { iframeEl.focus({ preventScroll: true }); } catch (_) {}
+        try { if (iframeEl.contentWindow) iframeEl.contentWindow.focus(); } catch (_) {}
+        return;
+      }
+      const cvs = container.querySelector('canvas');
+      if (cvs) {
+        try { cvs.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }
+
     function togglePseudoFullscreen(enable) {
       const active = (typeof enable === 'boolean') ? enable : !container.classList.contains('is-pseudo-fullscreen');
       if (active) {
@@ -76,59 +118,89 @@ document.addEventListener('DOMContentLoaded', function () {
         document.documentElement.classList.remove('pseudo-fullscreen-active');
         document.body.classList.remove('pseudo-fullscreen-active');
       }
+      notifyResize();
+      if (active) setTimeout(focusGameStage, 60);
     }
 
-    exitBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
+    window.__ogPseudoExit = function () {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
       togglePseudoFullscreen(false);
-    });
+    };
 
-    if (fullscreenBtn) {
-      fullscreenBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = container.querySelector('iframe') || container;
+    window.__ogFullscreenToggle = function () {
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        togglePseudoFullscreen(false);
+        return;
+      }
 
-        if (isIOS || !document.fullscreenEnabled) {
-          togglePseudoFullscreen();
-          return;
-        }
+      if (container.classList.contains('is-pseudo-fullscreen')) {
+        togglePseudoFullscreen(false);
+        return;
+      }
 
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          if (document.exitFullscreen) { document.exitFullscreen(); }
-          else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
-          return;
-        }
+      const target = container;
+      if (isIOS || (!document.fullscreenEnabled && !document.webkitFullscreenEnabled)) {
+        togglePseudoFullscreen(true);
+        return;
+      }
 
-        const req = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
-        if (req) {
-          try {
-            const promise = req.call(target);
-            if (promise && promise.catch) {
-              promise.catch(function () {
-                togglePseudoFullscreen(true);
-              });
-            }
-          } catch (err) {
-            togglePseudoFullscreen(true);
+      const req = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
+      if (req) {
+        try {
+          let promise;
+          if (target.requestFullscreen) {
+            try { promise = target.requestFullscreen({ navigationUI: 'hide' }); }
+            catch (_) { promise = target.requestFullscreen(); }
+          } else {
+            promise = req.call(target);
           }
-        } else {
+          if (promise && typeof promise.then === 'function') {
+            promise.then(function () {
+              notifyResize();
+              setTimeout(focusGameStage, 80);
+            }).catch(function () {
+              togglePseudoFullscreen(true);
+            });
+          } else {
+            notifyResize();
+            setTimeout(focusGameStage, 80);
+          }
+        } catch (err) {
           togglePseudoFullscreen(true);
         }
+      } else {
+        togglePseudoFullscreen(true);
+      }
 
-        if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
-          navigator.keyboard.lock(['Escape']).catch(function () {});
-        }
-      });
+      if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+        navigator.keyboard.lock(['Escape']).catch(function () {});
+      }
+    };
+
+    if (fullscreenBtn && !fullscreenBtn.dataset.ogBound) {
+      fullscreenBtn.dataset.ogBound = '1';
     }
 
-    document.addEventListener('fullscreenchange', function () {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    const onFullscreenChange = function () {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!active) {
         if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
           navigator.keyboard.unlock();
         }
+      } else {
+        setTimeout(focusGameStage, 80);
       }
-    });
+      notifyResize();
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    window.addEventListener('orientationchange', notifyResize);
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && container.classList.contains('is-pseudo-fullscreen')) {

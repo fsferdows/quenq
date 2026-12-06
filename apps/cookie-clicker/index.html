@@ -33,6 +33,22 @@
     box-shadow: 0 4px 14px rgba(0,0,0,0.3);
     min-height: 480px;
     font-family: Tahoma, sans-serif;
+    box-sizing: border-box;
+  }
+  .app-container:fullscreen .cookie-game-container,
+  .app-container:-webkit-full-screen .cookie-game-container,
+  .app-container.is-pseudo-fullscreen .cookie-game-container {
+    width: 100%;
+    max-width: 960px;
+    max-height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    align-content: flex-start;
+  }
+  @media screen and (max-width: 680px) {
+    .cookie-col-left { border-right: none; border-bottom: 2px dashed #4e321e; padding-right: 0; padding-bottom: 14px; margin-bottom: 14px; }
+    .cookie-col-right { padding-left: 0; }
   }
   .cookie-col-left {
     flex: 1;

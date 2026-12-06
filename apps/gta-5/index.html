@@ -87,33 +87,55 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.7);
       touch-action: none;
     }
+    .app-container:fullscreen,
+    .app-container:-webkit-full-screen,
     .app-container.is-pseudo-fullscreen {
       position: fixed !important;
       inset: 0 !important;
       width: 100vw !important;
       max-width: 100vw !important;
+      height: 100vh !important;
       height: 100dvh !important;
+      max-height: 100dvh !important;
       margin: 0 !important;
-      padding: 6px !important;
-      z-index: 9999 !important;
-      background: #090c14 !important;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+      z-index: 999999 !important;
+      background: #000 !important;
       border-radius: 0 !important;
+      border: none !important;
       display: flex !important;
       flex-direction: column !important;
     }
+    .app-container:fullscreen .mirror-bar,
+    .app-container:fullscreen .turbo-banner,
+    .app-container:fullscreen .player-controls,
+    .app-container:-webkit-full-screen .mirror-bar,
+    .app-container:-webkit-full-screen .turbo-banner,
+    .app-container:-webkit-full-screen .player-controls,
+    .app-container.is-pseudo-fullscreen .mirror-bar,
+    .app-container.is-pseudo-fullscreen .turbo-banner,
+    .app-container.is-pseudo-fullscreen .player-controls {
+      display: none !important;
+    }
+    .app-container:fullscreen #app-iframe,
+    .app-container:-webkit-full-screen #app-iframe,
     .app-container.is-pseudo-fullscreen #app-iframe {
-      flex: 1 1 auto !important;
-      height: auto !important;
+      flex: 1 1 0% !important;
+      width: 100% !important;
+      height: 100% !important;
       min-height: 0 !important;
       max-height: none !important;
-      border-radius: 6px !important;
+      border-radius: 0 !important;
+      border: none !important;
     }
     .pseudo-exit-btn {
       display: none;
       position: fixed;
-      top: 10px;
-      right: 12px;
-      z-index: 10001;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      right: max(12px, env(safe-area-inset-right, 12px));
+      z-index: 1000001;
+      width: auto;
+      height: auto;
       background: rgba(12, 13, 20, 0.9);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.28);
@@ -132,11 +154,11 @@
       .mirror-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
       .mirror-btn { justify-content: center; font-size: 11.5px; padding: 8px 8px; min-height: 38px; text-align: center; }
       .mirror-btn.full-span { grid-column: 1 / -1; }
-      #app-iframe { height: 64dvh; min-height: 360px; }
+      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 64dvh; min-height: 360px; }
     }
     @media (max-width: 560px) {
       .mirror-bar { grid-template-columns: 1fr; }
-      #app-iframe { height: 60dvh; min-height: 320px; }
+      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 60dvh; min-height: 320px; }
       .turbo-banner { font-size: 11.5px; padding: 8px 10px; }
     }
   </style>
@@ -338,31 +360,6 @@
       document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => {
         b.addEventListener('click', () => { if (iframe) iframe.dataset.userPicked = '1'; });
       });
-
-      const fsBtn = document.getElementById('fullscreen-btn');
-      const exitBtn = document.getElementById('pseudo-exit-btn');
-      const togglePseudo = (on) => {
-        if (!box) return;
-        const next = typeof on === 'boolean' ? on : !box.classList.contains('is-pseudo-fullscreen');
-        box.classList.toggle('is-pseudo-fullscreen', next);
-      };
-      if (exitBtn) exitBtn.addEventListener('click', () => togglePseudo(false));
-      if (fsBtn) {
-        fsBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const target = box || iframe;
-          if (document.fullscreenElement) {
-            document.exitFullscreen().catch(() => togglePseudo(false));
-            return;
-          }
-          const req = target.requestFullscreen || target.webkitRequestFullscreen;
-          if (req) {
-            Promise.resolve(req.call(target)).catch(() => togglePseudo(true));
-          } else {
-            togglePseudo(true);
-          }
-        });
-      }
 
       const shareBtn = document.getElementById('share-btn');
       if (shareBtn) {

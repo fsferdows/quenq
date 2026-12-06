@@ -386,7 +386,34 @@ function openTheaterModal(game) {
   if (modal) modal.classList.add('is-open');
 }
 
+function setTheaterPseudoFullscreen(enable) {
+  const wrap = document.getElementById('cg-theater-player-frame');
+  if (!wrap) return;
+  const active = typeof enable === 'boolean' ? enable : !wrap.classList.contains('is-pseudo-fullscreen');
+  wrap.classList.toggle('is-pseudo-fullscreen', active);
+  document.documentElement.classList.toggle('pseudo-fullscreen-active', active);
+  document.body.classList.toggle('pseudo-fullscreen-active', active);
+  try {
+    window.dispatchEvent(new Event('resize'));
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+  } catch (_) {}
+  if (active) {
+    const f = document.getElementById('cg-theater-frame');
+    try { if (f) f.focus(); if (f && f.contentWindow) f.contentWindow.focus(); } catch (_) {}
+  }
+}
+
+function exitTheaterFullscreen() {
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+  setTheaterPseudoFullscreen(false);
+}
+
 function closeTheaterModal() {
+  exitTheaterFullscreen();
   isTheaterOpen = false;
   document.body.style.overflow = '';
   const modal = document.getElementById('cg-theater-modal');
@@ -665,23 +692,45 @@ function wireControls() {
   document.getElementById('cg-theater-external')?.addEventListener('click', () => {
     if (currentGameDirectUrl) window.location.href = currentGameDirectUrl;
   });
+  document.getElementById('cg-pseudo-exit')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    exitTheaterFullscreen();
+  });
   document.getElementById('cg-theater-fullscreen')?.addEventListener('click', () => {
     const wrap = document.getElementById('cg-theater-player-frame');
     if (!wrap) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => wrap.classList.remove('is-pseudo-fullscreen'));
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      exitTheaterFullscreen();
       return;
     }
     if (wrap.classList.contains('is-pseudo-fullscreen')) {
-      wrap.classList.remove('is-pseudo-fullscreen');
+      setTheaterPseudoFullscreen(false);
       return;
     }
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const req = !isIOS && (wrap.requestFullscreen || wrap.webkitRequestFullscreen);
+    const req = !isIOS && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && (wrap.requestFullscreen || wrap.webkitRequestFullscreen);
     if (req) {
-      Promise.resolve(req.call(wrap)).catch(() => wrap.classList.add('is-pseudo-fullscreen'));
+      try {
+        let promise;
+        if (wrap.requestFullscreen) {
+          try { promise = wrap.requestFullscreen({ navigationUI: 'hide' }); }
+          catch (_) { promise = wrap.requestFullscreen(); }
+        } else {
+          promise = req.call(wrap);
+        }
+        if (promise && typeof promise.then === 'function') {
+          promise.then(() => {
+            window.dispatchEvent(new Event('resize'));
+            const f = document.getElementById('cg-theater-frame');
+            try { if (f) f.focus(); if (f && f.contentWindow) f.contentWindow.focus(); } catch (_) {}
+          }).catch(() => setTheaterPseudoFullscreen(true));
+        }
+      } catch (_) {
+        setTheaterPseudoFullscreen(true);
+      }
     } else {
-      wrap.classList.add('is-pseudo-fullscreen');
+      setTheaterPseudoFullscreen(true);
     }
   });
   document.getElementById('cg-theater-pin')?.addEventListener('click', () => {
@@ -726,7 +775,14 @@ function wireControls() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isTheaterOpen) closeTheaterModal();
+    if (e.key === 'Escape') {
+      const wrap = document.getElementById('cg-theater-player-frame');
+      if (wrap && wrap.classList.contains('is-pseudo-fullscreen')) {
+        exitTheaterFullscreen();
+        return;
+      }
+      if (isTheaterOpen) closeTheaterModal();
+    }
     if (e.key === '/' && document.activeElement !== searchInput && !isTheaterOpen) {
       e.preventDefault();
       searchInput?.focus();

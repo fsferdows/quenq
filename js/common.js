@@ -184,8 +184,15 @@ document.addEventListener('DOMContentLoaded', function () {
         ctrlBtn.classList.toggle('active', vpad.classList.contains('is-visible'));
       });
 
-      // Auto-show gamepad on mobile and touch tablets
-      if (isTouchDevice && window.innerWidth < 1024) {
+      const iframeEl = container.querySelector('iframe');
+      const iframeSrc = (iframeEl && (iframeEl.getAttribute('src') || iframeEl.src)) || '';
+      const hasNativeTouch = container.hasAttribute('data-native-touch') || /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator)\//i.test(iframeSrc);
+      if (hasNativeTouch) {
+        container.setAttribute('data-native-touch', 'true');
+        ctrlBtn.style.display = 'none';
+      }
+      // Auto-show gamepad on mobile and touch tablets unless game provides native touch controls
+      if (!hasNativeTouch && isTouchDevice && window.innerWidth < 1024) {
         vpad.classList.add('is-visible');
         ctrlBtn.classList.add('active');
       }
@@ -211,11 +218,56 @@ document.addEventListener('DOMContentLoaded', function () {
       document.dispatchEvent(event);
       window.dispatchEvent(event);
 
-      // Dispatch directly to active element or iframe
+      const KEY_CODE_MAP = {
+        ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39,
+        ' ': 32, Space: 32, Enter: 13, Shift: 16, ShiftLeft: 16,
+        Control: 17, ControlLeft: 17, Escape: 27, Tab: 9,
+        w: 87, W: 87, a: 65, A: 65, s: 83, S: 83, d: 68, D: 68,
+        z: 90, Z: 90, x: 88, X: 88, c: 67, C: 67, e: 69, E: 69, f: 70, F: 70
+      };
+      const codeNum = KEY_CODE_MAP[key] || KEY_CODE_MAP[code] || (key && key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0);
+      const normCode = key === ' ' ? 'Space' : code;
+      const synthInit = {
+        key: key,
+        code: normCode,
+        keyCode: codeNum,
+        which: codeNum,
+        charCode: type === 'keypress' ? codeNum : 0,
+        bubbles: true,
+        cancelable: true
+      };
+      const dispatchAll = (target) => {
+        if (!target || typeof target.dispatchEvent !== 'function') return;
+        try { target.dispatchEvent(new KeyboardEvent(type, synthInit)); } catch (_) {}
+      };
+      // Dispatch onto local page & canvas
+      const localCanvas = container.querySelector('canvas') || document.querySelector('canvas');
+      if (type === 'keydown' && localCanvas && document.activeElement !== localCanvas) {
+        try { localCanvas.focus({ preventScroll: true }); } catch (_) {}
+      }
+      dispatchAll(localCanvas);
+      dispatchAll(document.activeElement);
+      dispatchAll(document);
+      dispatchAll(window);
+      // Dispatch directly into iframe (same-origin DOM + cross-origin postMessage bridge)
       const iframe = container.querySelector('iframe');
       if (iframe && iframe.contentWindow) {
         try {
-          iframe.contentWindow.dispatchEvent(new KeyboardEvent(type, eventInit));
+          const iDoc = iframe.contentDocument;
+          if (iDoc) {
+            const iCanvas = iDoc.querySelector('canvas');
+            if (type === 'keydown' && iCanvas && iDoc.activeElement !== iCanvas) {
+              try { iCanvas.focus({ preventScroll: true }); } catch (_) {}
+            }
+            dispatchAll(iCanvas);
+            dispatchAll(iDoc.activeElement);
+            dispatchAll(iDoc.body);
+            dispatchAll(iDoc);
+          }
+          dispatchAll(iframe.contentWindow);
+        } catch (e) {}
+        try {
+          iframe.contentWindow.postMessage({ type: 'og-key', eventType: type, key, code: normCode, keyCode: codeNum }, '*');
         } catch (e) {}
       }
     }

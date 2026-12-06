@@ -1507,3 +1507,30 @@ body.rail-expanded .cg-main {
     display: none;
   }
 }
+
+@media screen and (max-width: 900px) {
+  .cg-theater-frame-wrap {
+    aspect-ratio: auto !important;
+    height: 56dvh !important;
+    min-height: 350px !important;
+    max-height: 76dvh !important;
+  }
+  .cg-gamepad-overlay {
+    padding: 0 10px;
+    bottom: 8px;
+  }
+  .cg-vpad-btn,
+  .cg-vpad-act {
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media screen and (max-height: 540px) and (orientation: landscape) {
+  .cg-theater-frame-wrap {
+    aspect-ratio: auto !important;
+    height: calc(100dvh - 52px) !important;
+    min-height: 240px !important;
+    max-height: none !important;
+  }
+}

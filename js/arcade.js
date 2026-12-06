@@ -700,11 +700,22 @@ function wireControls() {
     const sendKey = (type) => {
       btn.classList.toggle('is-pressed', type === 'keydown');
       const f = document.getElementById('cg-theater-frame');
+      const normCode = key === ' ' ? 'Space' : key.length === 1 && /[a-z]/i.test(key) ? 'Key' + key.toUpperCase() : key;
       try {
         if (f && f.contentWindow) {
-          const ev = new KeyboardEvent(type, { key, keyCode: code, which: code, bubbles: true });
-          f.contentWindow.document.dispatchEvent(ev);
-          f.contentWindow.dispatchEvent(ev);
+          const evInit = { key, code: normCode, keyCode: code, which: code, charCode: type === 'keypress' ? code : 0, bubbles: true, cancelable: true };
+          try {
+            const iDoc = f.contentDocument;
+            if (iDoc) {
+              const cvs = iDoc.querySelector('canvas');
+              if (type === 'keydown' && cvs && iDoc.activeElement !== cvs) { try { cvs.focus({ preventScroll: true }); } catch (_) {} }
+              if (cvs) cvs.dispatchEvent(new KeyboardEvent(type, evInit));
+              if (iDoc.body) iDoc.body.dispatchEvent(new KeyboardEvent(type, evInit));
+              iDoc.dispatchEvent(new KeyboardEvent(type, evInit));
+            }
+          } catch (_) {}
+          f.contentWindow.dispatchEvent(new KeyboardEvent(type, evInit));
+          f.contentWindow.postMessage({ type: 'og-key', eventType: type, key, code: normCode, keyCode: code }, '*');
         }
       } catch (_) {}
     };
@@ -746,10 +757,13 @@ async function loadCatalogs() {
 
     renderAllGamesGrid();
 
-    // Handle deep link (?game=... or ?search=...)
+    // Handle deep link (?game=..., /arcade/<slug>/, or ?search=...)
     const params = new URLSearchParams(window.location.search);
     const q = params.get('search');
-    const gameId = params.get('game');
+    const pathSlugMatch = /^\/arcade\/([^/]+)\/?$/i.exec(window.location.pathname);
+    const rawSlug = (params.get('game') || (pathSlugMatch ? pathSlugMatch[1] : '')).toLowerCase();
+    const SLUG_ALIASES = { ducklife: 'duck-life' };
+    const gameId = SLUG_ALIASES[rawSlug] || rawSlug;
     if (q) {
       const inp = document.getElementById('cg-search-input');
       if (inp) inp.value = q;
@@ -757,7 +771,8 @@ async function loadCatalogs() {
       renderDynamicShelf();
     }
     if (gameId) {
-      const target = allGames.find(g => g.id === gameId);
+      const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const target = allGames.find(g => g.id === gameId || norm(g.id) === norm(gameId));
       if (target) launchGame(target);
     }
   } catch (err) {

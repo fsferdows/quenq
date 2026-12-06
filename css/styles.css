@@ -1486,3 +1486,91 @@ body.pseudo-fullscreen-active {
     font-size: 12px;
   }
 }
+
+/* ==========================================================================
+   Cross-Device Mobile, Tablet & Landscape Viewport Overrides
+   ========================================================================== */
+.app-container[data-native-touch="true"] .virtual-gamepad,
+.app-container[data-native-touch="true"] #virtual-gamepad-toggle,
+.app-container[data-native-touch="true"] .vpad-toggle-btn {
+  display: none !important;
+}
+
+.vpad-dpad,
+.vpad-actions {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.vpad-btn,
+.vpad-action-btn,
+.action-btn,
+.mirror-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media screen and (max-width: 980px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  html body #wrapper #main .app-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    padding: 8px !important;
+  }
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) .app-iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-container-inner,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta1-viewport,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta2-viewport {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: auto !important;
+    height: 58dvh !important;
+    min-height: 360px !important;
+    max-height: 78dvh !important;
+  }
+  html body #wrapper #main .app-container[data-portrait-game="true"] iframe,
+  html body #wrapper #main .app-container[data-portrait-game="true"] #app-iframe {
+    height: 78dvh !important;
+    min-height: 520px !important;
+    max-height: 820px !important;
+  }
+  .game-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+  .game-wrapper canvas,
+  #app-container-inner canvas,
+  #app-container-inner ruffle-player {
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+}
+
+@media screen and (max-height: 540px) and (orientation: landscape) {
+  html body #wrapper #main .app-container {
+    padding: 6px !important;
+  }
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) .app-iframe,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #app-container-inner,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta1-viewport,
+  html body #wrapper #main .app-container:not([data-scaled-stage="true"]) #gta2-viewport {
+    aspect-ratio: auto !important;
+    height: 82dvh !important;
+    min-height: 240px !important;
+    max-height: 92dvh !important;
+  }
+  .virtual-gamepad.is-visible {
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+}

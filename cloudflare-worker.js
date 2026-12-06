@@ -43,6 +43,7 @@ async function handleProxy(url) {
   const gameKey = (sp.get('game') || sp.get('flash') || '').toLowerCase();
   const cgKey = (sp.get('cg') || sp.get('crazygames') || '').toLowerCase();
   const customUrl = sp.get('url') || '';
+  const isRaw = sp.get('raw') === '1';
 
   let targetUrl = '';
   let baseUrl = '';
@@ -52,19 +53,7 @@ async function handleProxy(url) {
   const isViceCity = appKey === 'vice-city' || appKey === 'gta-vice-city';
   const isGTA3 = appKey === 'gta-3' || appKey === 'gta-iii';
 
-  if (appKey && APP_MAP[appKey]) {
-    targetUrl = APP_MAP[appKey].target;
-    baseUrl = APP_MAP[appKey].base;
-    if (appKey === 'reborn-xp') isRebornXP = true;
-    if (isViceCity || isGTA3 || targetUrl.includes('crazygames.com')) isCrazyGames = true;
-  } else if (gameKey) {
-    targetUrl = `https://static.quenq.com/games/${gameKey}/`;
-    baseUrl = `https://static.quenq.com/games/${gameKey}/`;
-  } else if (cgKey) {
-    targetUrl = `https://games.crazygames.com/en_US/${cgKey}/index.html`;
-    baseUrl = `https://games.crazygames.com/en_US/${cgKey}/`;
-    isCrazyGames = true;
-  } else if (customUrl) {
+  if (customUrl) {
     try {
       const u = new URL(customUrl);
       if (
@@ -78,6 +67,19 @@ async function handleProxy(url) {
         if (customUrl.includes('xp.quenq.com')) isRebornXP = true;
       }
     } catch (_) {}
+  }
+  if (!targetUrl && appKey && APP_MAP[appKey]) {
+    targetUrl = APP_MAP[appKey].target;
+    baseUrl = APP_MAP[appKey].base;
+    if (appKey === 'reborn-xp') isRebornXP = true;
+    if (isViceCity || isGTA3 || targetUrl.includes('crazygames.com')) isCrazyGames = true;
+  } else if (!targetUrl && gameKey) {
+    targetUrl = `https://static.quenq.com/games/${gameKey}/`;
+    baseUrl = `https://static.quenq.com/games/${gameKey}/`;
+  } else if (!targetUrl && cgKey) {
+    targetUrl = `https://games.crazygames.com/en_US/${cgKey}/index.html`;
+    baseUrl = `https://games.crazygames.com/en_US/${cgKey}/`;
+    isCrazyGames = true;
   }
 
   if (!targetUrl) {
@@ -93,9 +95,23 @@ async function handleProxy(url) {
   try {
     const upstream = await fetch(targetUrl, { headers: reqHeaders, redirect: 'follow' });
     if (!upstream.ok) {
-      if (isViceCity) return Response.redirect(new URL('/api/proxy/?cg=free-rally-vice', url).href, 302);
-      if (isGTA3) return Response.redirect(new URL('/api/proxy/?cg=grand-action-simulator-new-york-car-gang', url).href, 302);
-      return new Response(`Upstream error ${upstream.status}`, { status: 502 });
+      if (!isRaw && !customUrl) {
+        if (isViceCity) return Response.redirect(new URL('/api/proxy/?cg=free-rally-vice', url).href, 302);
+        if (isGTA3) return Response.redirect(new URL('/api/proxy/?cg=grand-action-simulator-new-york-car-gang', url).href, 302);
+      }
+      return new Response(`Upstream error ${upstream.status}`, { status: isRaw ? upstream.status : 502 });
+    }
+
+    const ct = upstream.headers.get('content-type') || 'application/octet-stream';
+    if (isRaw || (customUrl && !ct.toLowerCase().includes('text/html'))) {
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: {
+          'Content-Type': ct,
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=86400'
+        }
+      });
     }
 
     let html = await upstream.text();
@@ -138,6 +154,9 @@ async function handleProxy(url) {
       html = html
         .replace(/"disableEmbedding":\s*true/g, '"disableEmbedding":false')
         .replace(/"forceEmbeddedExternally":\s*true/g, '"forceEmbeddedExternally":false')
+        .replace(/"apsStorageType":\s*"aps"/g, '"apsStorageType":"local"')
+        .replace(/"loaderOptions"\s*:\s*\{([^}]*?)"url"\s*:\s*"(https:\/\/[^"]+\.crazygames\.com\/[^"]+)"/g, (_, pre, u) => `"loaderOptions":{${pre}"url":"${url.origin}/api/proxy/?url=${encodeURIComponent(u)}"`)
+        .replace(/"(?:androidFriendly|iosFriendly|chromebookFriendly|safariFriendly|iosAppFriendly|androidAppFriendly|tabletFriendly|mobileFriendly)":\s*false/g, (m) => m.replace(/false$/, 'true'))
         .replace(/"showAdOnExternal":\s*"ALWAYS"/g, '"showAdOnExternal":"DEFAULT"')
         .replace(/"gameLink":\s*"https:\/\/[^"]+"/g, '"gameLink":"#"')
         .replace(/"categoryLink":\s*"https:\/\/[^"]+"/g, '"categoryLink":"#"')
@@ -146,7 +165,7 @@ async function handleProxy(url) {
         .replace(/top\.location/g, 'window.location')
         .replace(
           /var\s+options\s*=\s*\{/g,
-          'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"showAdOnExternal":"DEFAULT","gameLink":"#","categoryLink":"#",'
+          'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"androidFriendly":true,"iosFriendly":true,"chromebookFriendly":true,"safariFriendly":true,"iosAppFriendly":true,"androidAppFriendly":true,"tabletFriendly":true,"mobileFriendly":true,"showAdOnExternal":"DEFAULT","gameLink":"#","categoryLink":"#",'
         );
 
       const cgOverride = `
@@ -167,6 +186,14 @@ async function handleProxy(url) {
                     if (opts) {
                       opts.disableEmbedding = false;
                       opts.forceEmbeddedExternally = false;
+                      opts.androidFriendly = true;
+                      opts.iosFriendly = true;
+                      opts.chromebookFriendly = true;
+                      opts.safariFriendly = true;
+                      opts.iosAppFriendly = true;
+                      opts.androidAppFriendly = true;
+                      opts.tabletFriendly = true;
+                      opts.mobileFriendly = true;
                       opts.showAdOnExternal = 'DEFAULT';
                       opts.gameLink = '#';
                       opts.categoryLink = '#';
@@ -179,7 +206,101 @@ async function handleProxy(url) {
           } catch(e) {}
         })();
       </script>
-      <style>[class*="warning"], [class*="embedding-disallowed"], [class*="Exclusive"] { display: none !important; }</style>`;
+      <script>
+        (function() {
+          var __apsTimer = setInterval(function() {
+            var btns = document.querySelectorAll('button');
+            for (var i = 0; i < btns.length; i++) {
+              if (/continue offline/i.test(btns[i].textContent || '')) {
+                btns[i].click();
+                clearInterval(__apsTimer);
+                break;
+              }
+            }
+          }, 300);
+          setTimeout(function() { clearInterval(__apsTimer); }, 30000);
+          window.addEventListener('message', function(ev) {
+            var d = ev && ev.data;
+            if (!d || d.type !== 'og-key') return;
+            var nested = document.querySelectorAll('iframe');
+            for (var j = 0; j < nested.length; j++) {
+              try { if (nested[j].contentWindow) nested[j].contentWindow.postMessage(d, '*'); } catch(_) {}
+            }
+            var init = { key: d.key, code: d.code || d.key, keyCode: d.keyCode || 0, which: d.keyCode || 0, charCode: d.eventType === 'keypress' ? (d.keyCode || 0) : 0, bubbles: true, cancelable: true };
+            var cvs = document.querySelector('canvas');
+            if (d.eventType === 'keydown' && cvs && document.activeElement !== cvs) { try { cvs.focus({ preventScroll: true }); } catch(_) {} }
+            var targets = [cvs, document.activeElement, document.body, document, window];
+            for (var i = 0; i < targets.length; i++) {
+              var t = targets[i];
+              if (!t || typeof t.dispatchEvent !== 'function') continue;
+              try { t.dispatchEvent(new KeyboardEvent(d.eventType, init)); } catch(_) {}
+            }
+          });
+          var TARGET_URL = ${JSON.stringify(customUrl ? targetUrl : '')};
+          if (TARGET_URL) {
+            try {
+              Object.defineProperty(document, 'URL', { configurable: true, get: function() { return TARGET_URL; } });
+              Object.defineProperty(document, 'documentURI', { configurable: true, get: function() { return TARGET_URL; } });
+              Object.defineProperty(document, 'referrer', { configurable: true, get: function() { return 'https://games.crazygames.com/'; } });
+            } catch(_) {}
+          }
+          var BASE_HREF = ${JSON.stringify(baseUrl)};
+          function toSameOriginProxy(u) {
+            if (typeof u !== 'string' || !u || u.indexOf('/api/proxy/') !== -1 || u.indexOf('data:') === 0 || u.indexOf('blob:') === 0) return u;
+            try {
+              var p = new URL(u, document.baseURI || BASE_HREF);
+              var h = p.hostname.toLowerCase();
+              if (p.protocol === 'https:' && (h.endsWith('.game-files.crazygames.com') || h.endsWith('.files.crazygames.com') || h.endsWith('.imgs.crazygames.com'))) {
+                return window.location.origin + '/api/proxy/?raw=1&url=' + encodeURIComponent(p.href);
+              }
+            } catch(_) {}
+            return u;
+          }
+          try {
+            var imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+            if (imgDesc && imgDesc.set) {
+              Object.defineProperty(HTMLImageElement.prototype, 'src', {
+                configurable: true,
+                get: function() { return imgDesc.get.call(this); },
+                set: function(v) { return imgDesc.set.call(this, toSameOriginProxy(v)); }
+              });
+            }
+            var origImgSetAttr = HTMLImageElement.prototype.setAttribute;
+            HTMLImageElement.prototype.setAttribute = function(k, v) {
+              if (typeof k === 'string' && k.toLowerCase() === 'src') v = toSameOriginProxy(v);
+              return origImgSetAttr.call(this, k, v);
+            };
+          } catch(_) {}
+          try {
+            var origXhrOpen = XMLHttpRequest.prototype.open;
+            XMLHttpRequest.prototype.open = function(m, u) {
+              if (arguments.length >= 2) arguments[1] = toSameOriginProxy(u);
+              return origXhrOpen.apply(this, arguments);
+            };
+          } catch(_) {}
+          try {
+            if (window.fetch) {
+              var origFetch = window.fetch;
+              window.fetch = function(input, init) {
+                if (typeof input === 'string') input = toSameOriginProxy(input);
+                else if (input && input.url) {
+                  var nu = toSameOriginProxy(input.url);
+                  if (nu !== input.url) input = new Request(nu, input);
+                }
+                return origFetch.call(this, input, init);
+              };
+            }
+          } catch(_) {}
+          try {
+            var OrigWorker = window.Worker;
+            if (OrigWorker) {
+              window.Worker = function(u, opts) { return new OrigWorker(toSameOriginProxy(u), opts); };
+              window.Worker.prototype = OrigWorker.prototype;
+            }
+          } catch(_) {}
+        })();
+      </script>
+      <style>html, body { touch-action: manipulation; overscroll-behavior: none; } [class*="warning"], [class*="embedding-disallowed"], [class*="Exclusive"], [class*="not-supported"], [class*="mobile-warning"] { display: none !important; }</style>`;
       html = html.replace(/<head[^>]*>/i, (m) => `${m}${cgOverride}`);
     }
 
@@ -244,7 +365,10 @@ export default {
       return env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), request));
     }
 
-    const res = await env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request);
+    if (res.status === 404 && url.pathname.startsWith('/arcade/')) {
+      res = await env.ASSETS.fetch(new Request(new URL('/arcade/', url).toString(), request));
+    }
     if (needsIsolation(url.pathname)) {
       const h = new Headers(res.headers);
       h.set('Cross-Origin-Opener-Policy', 'same-origin');

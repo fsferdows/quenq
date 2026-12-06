@@ -113,6 +113,42 @@ Share</a>
 Fullscreen</a>
 </div>
 </div>
+<script>
+(function() {
+  var isMob = (navigator.maxTouchPoints > 0 && window.innerWidth <= 980) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (!isMob) return;
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      var box = document.getElementById('app-container-inner');
+      var f = box && box.querySelector('iframe');
+      var toggle = document.getElementById('mode-toggle-btn');
+      if (f && f.src && !f.src.includes('app-js.html') && toggle && !sessionStorage.getItem('mc_mob_switched')) {
+        sessionStorage.setItem('mc_mob_switched', '1');
+        toggle.click();
+      }
+      var ticks = 0;
+      var t = setInterval(function() {
+        ticks++;
+        try {
+          var cur = box && box.querySelector('iframe');
+          var d = cur && cur.contentDocument;
+          if (d) {
+            var btns = d.querySelectorAll('button');
+            for (var i = 0; i < btns.length; i++) {
+              if (/launch eaglercraftx/i.test(btns[i].textContent || '')) {
+                btns[i].click();
+                clearInterval(t);
+                return;
+              }
+            }
+          }
+        } catch(_) {}
+        if (ticks > 40) clearInterval(t);
+      }, 500);
+    }, 150);
+  });
+})();
+</script>
 <div id="col-L">
 <div class="cnt-box">
 <div class="cnt-head"><h1>About Minecraft</h1></div>

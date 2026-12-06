@@ -4,7 +4,7 @@
 
 (function () {
   const allApps = [
-    { name: "GTA: San Andreas", url: "/apps/gta-san-andreas/" },
+    { name: "GTA: San Andreas", url: "/apps/san-andreas/" },
     { name: "GTA 3", url: "/apps/gta-3/" },
     { name: "Vice City", url: "/apps/vice-city/" },
     { name: "GTA V", url: "/apps/gta-5/" },

@@ -189,10 +189,10 @@
           <button class="mirror-btn full-span active" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics &amp; Touch Setup">
             🚀 Full Launcher (Story &amp; Sandbox)
           </button>
-          <button class="mirror-btn" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
+          <button class="mirror-btn" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
             ⚡ Instant Play: Turbo Sandbox
           </button>
-          <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
+          <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
             📖 Instant Play: Turbo Story
           </button>
           <button class="mirror-btn" id="btn-fallback" data-mode="fallback" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Lightweight WebGL 3D Action Fallback for iOS, Firefox, and non-WebGPU devices">
@@ -289,10 +289,13 @@
       const statusText = document.getElementById('turbo-status-text');
 
       // Append touch & mobile low-memory tuning when user is on phone or tablet
+      const pBox = document.getElementById('gta5-player-box') || document.querySelector('.app-container');
+      if (pBox) pBox.setAttribute('data-native-touch', 'true');
       if (isTouch) {
         document.querySelectorAll('button.mirror-btn[data-mode="turbo"]').forEach(btn => {
           btn.dataset.src = btn.dataset.src
-            .replace('scale=0.75', 'scale=0.5') + '&low=1&touch=1&bcfallback=auto';
+            .replace('fps=60', 'fps=30')
+            .replace('scale=0.75', 'scale=0.5') + '&touch=1&bchalf=1';
         });
       }
 

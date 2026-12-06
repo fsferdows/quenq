@@ -1397,6 +1397,16 @@ body.rail-expanded .cg-main {
 }
 
 @media screen and (max-width: 720px) {
+  .cg-header {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .cg-header-left {
+    gap: 6px;
+  }
+  .cg-header-right {
+    gap: 5px;
+  }
   .cg-mobile-search-btn {
     display: inline-flex;
   }
@@ -1418,17 +1428,24 @@ body.rail-expanded .cg-main {
   .cg-logo-badge {
     display: none;
   }
+  .cg-logo-text {
+    font-size: 14.5px;
+  }
   .cg-header-link-btn .cg-btn-text {
     display: none;
   }
   .cg-header-link-btn {
-    width: 36px;
+    width: 34px;
     padding: 0;
   }
-  .cg-cta-pill {
-    padding: 0 12px;
-    font-size: 12px;
+  .cg-pinned-btn {
+    padding: 0 8px;
     height: 34px;
+  }
+  .cg-cta-pill {
+    padding: 0 11px;
+    font-size: 11.5px;
+    height: 32px;
   }
   .cg-slider-track .cg-card {
     flex: 0 0 162px;
@@ -1441,6 +1458,12 @@ body.rail-expanded .cg-main {
     font-size: 16px;
   }
   .cg-live-pill {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .cg-header-link-btn {
     display: none;
   }
 }

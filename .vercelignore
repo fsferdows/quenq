@@ -3,3 +3,7 @@ node_modules
 .DS_Store
 *.log
 server.js
+.wrangler
+cloudflare-worker.js
+wrangler.toml
+.assetsignore

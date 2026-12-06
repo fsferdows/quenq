@@ -221,7 +221,7 @@
 <div id="main">
 <div style="text-align: center; margin-bottom: 15px;"><div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">✦ onlinegames.stream — Preserving Classic Web Culture, Flash Games &amp; Retro Software ✦</div></div>
 <div class="app-container">
-<iframe allow="accelerometer; autoplay; encrypted-media; fullscreen; gamepad; screen-wake-lock" allowfullscreen="true" id="app-iframe" src="/api/proxy/?app=diamond-rush" title="Diamond Rush Full Game"></iframe>
+<iframe allow="accelerometer; autoplay; encrypted-media; fullscreen; gamepad; screen-wake-lock" allowfullscreen="true" id="app-iframe" src="/apps/diamond-rush/app.html" title="Diamond Rush Full Game"></iframe>
 <div class="player-controls">
 <a class="action-btn" href="#" id="share-btn">
 <svg viewbox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"></path></svg>
@@ -276,35 +276,7 @@ Fullscreen</a>
 </div>
 <div class="cnt-ft"></div>
 </div>
-<div class="cnt-box">
-<div class="cnt-head">
-<h2>Discussion</h2>
-</div>
-<div class="cnt-filler" style="text-align:center;">
-<div class="cnt-info">
-<div id="disqus_thread"></div>
-<script>
-                /**
-                *  RECOMMENDED CONFIGURATION VARIABLES: EDIT AND UNCOMMENT THE SECTION BELOW TO INSERT DYNAMIC VALUES FROM YOUR PLATFORM OR CMS.
-                *  LEARN WHY DEFINING THESE VARIABLES IS IMPORTANT: https://disqus.com/admin/universalcode/#configuration-variables    */
-                /*
-                var disqus_config = function () {
-                this.page.url = PAGE_URL;  // Replace PAGE_URL with your page's canonical URL variable
-                this.page.identifier = PAGE_IDENTIFIER; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
-                };
-                */
-                (function() { // DON'T EDIT BELOW THIS LINE
-                var d = document, s = d.createElement('script');
-                s.src = 'https://quenq-com.disqus.com/embed.js';
-                s.setAttribute('data-timestamp', +new Date());
-                (d.head || d.body).appendChild(s);
-                })();
-            </script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-</div>
-</div>
-<div class="cnt-ft"></div>
-</div>
+
 <div class="cnt-box">
 <div class="cnt-head"><h2>Frequently Asked Questions</h2></div>
 <div class="cnt-filler">
@@ -489,5 +461,34 @@ Fullscreen</a>
   });
 </script>
 
-<script src="/js/common.js"></script><script src="/js/apps.js"></script></body>
+<script src="/js/common.js"></script><script>
+(function() {
+    const allApps = [
+        { name: "Project I.G.I.", url: "/apps/project-igi/" },
+        { name: "GTA 3", url: "/apps/gta-3/" },
+        { name: "Vice City", url: "/apps/vice-city/" },
+        { name: "San Andreas", url: "/apps/san-andreas/" },
+        { name: "Minecraft", url: "/apps/minecraft/" },
+        { name: "Reborn XP", url: "/apps/reborn-xp/" },
+        { name: "Dr. Driving", url: "/apps/dr-driving/" },
+        { name: "Hill Climb Racing", url: "/apps/hill-climb-racing/" },
+        { name: "Diamond Rush", url: "/apps/diamond-rush/" },
+        { name: "3D Pinball", url: "/apps/3d-pinball-space-cadet/" },
+        { name: "Console Emulator", url: "/apps/emulator/" },
+        { name: "SWF Player", url: "/apps/swf-player/" },
+        { name: "Macintosh Classic", url: "/apps/minivmac/" },
+        { name: "Angry Birds Chrome", url: "/apps/angry-birds-chrome/" }
+    ];
+    const currentPath = window.location.pathname.replace(/\/+$/, "");
+    const availableApps = allApps.filter(app => !currentPath.includes(app.url.replace(/\/+$/, "")));
+    for (let i = availableApps.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableApps[i], availableApps[j]] = [availableApps[j], availableApps[i]];
+    }
+    const listContainer = document.getElementById('dynamic-apps-list');
+    if (listContainer) {
+        listContainer.innerHTML = availableApps.slice(0, 5).map(app => `<li><a href="${app.url}">${app.name}</a></li>`).join('');
+    }
+})();
+</script></body>
 </html>

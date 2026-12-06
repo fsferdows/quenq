@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+	<head>
+<meta name="robots" content="noindex, nofollow">
+		<meta charset="UTF-8">
+		<title>3D Pinball Space Cadet</title>
+		<style>
+			html,body{background-color:black;padding:0;margin:0;overflow:hidden}
+			canvas{position:fixed;left:0;right:0;top:-20px;bottom:0;width:100%}
+
+			.gui_container{
+				position:fixed; left:0;right:0;top:0;bottom:0;
+				background-color:#010101; display:flex; flex-direction:column;
+				justify-content:center; align-items:center; z-index:999;
+			}
+
+			.gui_start{
+				width:80px; height:80px;
+				background: linear-gradient(to bottom, #5c6f82 0%, #43515e 50%, #2f3a44 100%);
+				border: 1px solid #1f262c; border-radius:50%;
+				display:flex; justify-content:center; align-items:center;
+				cursor:pointer; margin-bottom:30px;
+				transition: transform 0.1s ease, box-shadow 0.2s ease;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 3px rgba(0, 0, 0, 0.3);
+			}
+
+			.gui_start svg { width: 60px; height: 60px; fill: white; filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.5)); }
+
+			.gui_controls{ text-align:center; line-height:1.8; font-family:monospace; font-size:14px; color:white; }
+			.gui_controls_key{color:#ccc; font-weight:bold;}
+
+			.pleasewait{
+				position:fixed; left:0;right:0;top:0;bottom:0; margin:auto;
+				width:60px; height:60px; border: 6px solid rgba(255, 255, 255, 0.3);
+				border-radius:50%; border-top-color:#fff;
+				animation: spin 1s linear infinite; display:none; z-index:1000;
+			}
+
+			@keyframes spin { to {transform: rotate(360deg);} }
+
+            /* Touch Controls CSS */
+            #pb-overlay {
+                position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+                z-index: 99999999; pointer-events: none;
+                font-family: sans-serif;
+                -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+            }
+            .pb-btn {
+                position: absolute; pointer-events: auto;
+                background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+                border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50%; color: white;
+                display: flex; align-items: center; justify-content: center; cursor: pointer;
+                box-shadow: 0 6px 10px rgba(0,0,0,0.3), inset 0 2px 2px rgba(255,255,255,0.2);
+                transition: background 0.05s, transform 0.05s, box-shadow 0.05s; 
+                -webkit-tap-highlight-color: transparent; touch-action: none;
+                font-weight: bold; text-align: center;
+            }
+            .pb-btn.is-pressed { 
+                background: rgba(255, 255, 255, 0.4); transform: scale(0.85) translateY(4px); 
+                box-shadow: 0 1px 2px rgba(0,0,0,0.4), inset 0 4px 8px rgba(0,0,0,0.4); 
+            }
+            
+            /* Absolute Positioning for Buttons */
+            #pb-close { top: 20px; left: 20px; width: 40px; height: 40px; font-size: 16px; background: rgba(255,0,0,0.3); }
+            #pb-r     { top: 20px; right: 20px; width: 50px; height: 50px; font-size: 18px; }
+            #pb-x     { bottom: 130px; left: 20px; width: 60px; height: 60px; font-size: 18px; }
+            #pb-z     { bottom: 20px; left: 20px; width: 90px; height: 90px; font-size: 24px; }
+            #pb-space { bottom: 130px; right: 20px; width: 70px; height: 70px; font-size: 14px; }
+            #pb-c     { bottom: 20px; right: 20px; width: 90px; height: 90px; font-size: 24px; }
+		</style>
+	</head>
+	<body>
+		<div class="gui_container">
+			<div class="gui_start" id="btnStart">
+				<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+			</div>
+
+			<div class="gui_controls">
+				<span class="gui_controls_key">LEFT FLIPPER = </span>Z &nbsp;&nbsp;&nbsp; <span class="gui_controls_key">RIGHT FLIPPER = </span>C<br>
+				<span class="gui_controls_key">TILT TABLE = </span>X &nbsp;&nbsp;&nbsp; <span class="gui_controls_key">LAUNCH BALL = </span>SPACE<br>
+				<span class="gui_controls_key">RESTART = </span>R &nbsp;&nbsp;&nbsp; <span class="gui_controls_key">SOUND = </span>T
+			</div>
+		</div>
+		
+		<div class="pleasewait"></div>
+
+		<canvas id="canvas"></canvas>
+
+		<script>
+			function getBooleanSetting(settingName){try{var name = "pinballspacecadet" + settingName;var nameEQ = name + "=";var ca = document.cookie.split(";");for(var i=0;i < ca.length;i++){var c = ca[i];while (c.charAt(0)==" "){c = c.substring(1,c.length);}if (c.indexOf(nameEQ) == 0){if (c.substring(nameEQ.length,c.length)=="true"){return true;}else{return false;}}}}catch(err){}return true;}
+			function setBooleanSetting(settingName,settingValue){try{var name = "pinballspacecadet" + settingName;var value = String(settingValue);var days = 999;var expires = "";if (days){var date = new Date();date.setTime(date.getTime() + (days*24*60*60*1000));expires = "; expires=" + date.toUTCString() + "; SameSite=Lax";}document.cookie = name + "=" + (value || "")  + expires + "; Secure; path=/";}catch(err){}}
+
+			var Module={preRun:[],postRun:[],print:function(){}(),printErr:function(e){},canvas:function(){var e=document.getElementById("canvas");return e.addEventListener("webglcontextlost",(function(e){}),!1),e}(),setStatus:function(e){},totalDependencies:0,monitorRunDependencies:function(e){}};
+
+			var GAME_SOUND_ENABLED = getBooleanSetting("GAME_SOUND_ENABLED");
+
+			document.addEventListener("keydown", function(event) {
+				if (event.key === "c") {
+					const keySlash = new KeyboardEvent("keydown", { key: "/", code: "Slash", which: 191, keyCode: 191, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, bubbles: true, cancelable: true});
+					document.getElementById("canvas").dispatchEvent(keySlash);
+				} else if (event.key === "r") {
+					const keyF2 = new KeyboardEvent("keydown", { key: "F2", code: "F2", which: 113, keyCode: 113, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, bubbles: true, cancelable: true});
+					document.getElementById("canvas").dispatchEvent(keyF2);
+				}
+			});
+
+			document.addEventListener("keyup", function(event) {
+				if (event.key === "c") {
+					const keySlash = new KeyboardEvent("keyup", { key: "/", code: "Slash", which: 191, keyCode: 191, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, bubbles: true, cancelable: true});
+					document.getElementById("canvas").dispatchEvent(keySlash);
+				} else if (event.key === "r") {
+					const keyF2 = new KeyboardEvent("keyup", { key: "F2", code: "F2", which: 113, keyCode: 113, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, bubbles: true, cancelable: true});
+					document.getElementById("canvas").dispatchEvent(keyF2);
+				} else if (event.key === "t") {
+					if (!Module.SDL2) { return; }
+					GAME_SOUND_ENABLED = !GAME_SOUND_ENABLED;
+					setBooleanSetting("GAME_SOUND_ENABLED", GAME_SOUND_ENABLED);
+					try {
+						if (!GAME_SOUND_ENABLED) { Module.SDL2.audioContext.suspend(); }
+						else { Module.SDL2.audioContext.resume(); }
+					} catch(err){}
+				}
+			});
+
+			document.getElementById("canvas").addEventListener("contextmenu", function(event){ event.preventDefault(); });
+
+			window.addEventListener("load", function() {
+				document.getElementById("canvas").style.height = (window.innerHeight + 20) + "px";
+
+				const startBtn = document.getElementById("btnStart");
+				const spinner = document.querySelector(".pleasewait");
+                const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+                const injectTouchControls = () => {
+                    if (!isTouch || document.getElementById('pb-overlay')) return;
+
+                    const html = `
+                        <div id="pb-overlay">
+                            <!-- Top Buttons -->
+                            <div class="pb-btn" id="pb-close">✖</div>
+                            <!-- R is mapped directly to F2 so it triggers restart -->
+                            <div class="pb-btn" id="pb-r" data-key="F2" data-code="F2" data-id="113">R</div>
+                            
+                            <!-- Left Controls -->
+                            <div class="pb-btn" id="pb-x" data-key="x" data-code="KeyX" data-id="88">X</div>
+                            <div class="pb-btn" id="pb-z" data-key="z" data-code="KeyZ" data-id="90">Z</div>
+                            
+                            <!-- Right Controls -->
+                            <div class="pb-btn" id="pb-space" data-key=" " data-code="Space" data-id="32">SPACE</div>
+                            <!-- C is mapped directly to Slash so it interacts natively with the game engine -->
+                            <div class="pb-btn" id="pb-c" data-key="/" data-code="Slash" data-id="191">C</div>
+                        </div>
+                    `;
+                    const wrapper = document.createElement('div');
+                    wrapper.innerHTML = html;
+                    document.body.appendChild(wrapper.firstElementChild);
+                    
+                    const overlay = document.getElementById('pb-overlay');
+                    const targetEl = document.getElementById("canvas");
+
+                    const sendKey = (type, key, code, keyCode) => {
+                        const event = new KeyboardEvent(type, {
+                            key: key, code: code, keyCode: keyCode, which: keyCode,
+                            bubbles: true, cancelable: true, view: window
+                        });
+                        targetEl.dispatchEvent(event);
+                    };
+
+                    const handleTouchState = (btn, type) => {
+                        const k = btn.dataset.key; const c = btn.dataset.code; const id = parseInt(btn.dataset.id);
+                        if (type === 'keydown') {
+                            if (btn.classList.contains('is-pressed')) return; 
+                            btn.classList.add('is-pressed');
+                            sendKey('keydown', k, c, id);
+                        } else {
+                            btn.classList.remove('is-pressed');
+                            sendKey('keyup', k, c, id);
+                        }
+                    };
+
+                    // Attach Game Button Listeners
+                    overlay.querySelectorAll('.pb-btn[data-key]').forEach(btn => {
+                        btn.addEventListener('touchstart', (e) => {
+                            if (e.cancelable) e.preventDefault();
+                            handleTouchState(btn, 'keydown');
+                        }, { passive: false });
+
+                        btn.addEventListener('touchend', (e) => {
+                            if (e.cancelable) e.preventDefault();
+                            if (e.targetTouches.length === 0) handleTouchState(btn, 'keyup');
+                        }, { passive: false });
+
+                        btn.addEventListener('touchcancel', (e) => {
+                            if (e.cancelable) e.preventDefault();
+                            if (e.targetTouches.length === 0) handleTouchState(btn, 'keyup');
+                        }, { passive: false });
+                    });
+
+                    // Attach Close Button Listeners
+                    const closeBtn = document.getElementById('pb-close');
+                    const closeOverlay = (e) => { e.preventDefault(); overlay.style.display = 'none'; };
+                    closeBtn.addEventListener('touchstart', closeOverlay, { passive: false });
+                    closeBtn.addEventListener('click', closeOverlay);
+                };
+
+				startBtn.addEventListener("click", function() {
+					document.querySelector(".gui_container").style.display = "none";
+					spinner.style.display = "block";
+
+                    if (isTouch) {
+                        injectTouchControls();
+                    }
+
+					const scriptGame = document.createElement("script");
+					scriptGame.src = "3DPinballSpaceCadet.js";
+					scriptGame.onload = () => { 
+						spinner.style.display = "none";
+					};
+					document.body.appendChild(scriptGame);
+				});
+			});
+
+			window.addEventListener("resize", function() {
+				document.getElementById("canvas").style.height = (window.innerHeight + 20) + "px";
+			});
+		</script>
+	</body>
+</html>

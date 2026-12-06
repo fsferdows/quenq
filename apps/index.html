@@ -1,403 +1,524 @@
 <!DOCTYPE html>
-
 <html lang="en">
+
 <head>
-<!-- Google AdSense - Auto Ads & Verification -->
-<meta name="google-adsense-account" content="ca-pub-4512671475286537">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537" crossorigin="anonymous"></script>
-<meta charset="utf-8"/>
-<title>Free Browser Games, Simulators &amp; Apps | onlinegames.stream</title>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta content="Play legendary browser games and system simulators free at onlinegames.stream. Featuring Reborn XP simulator, Minecraft, DOOM 1993, Flappy Bird, 2048, and retro console emulators." name="description"/>
-<meta content="browser games, web apps, simulators, retro games, windows xp simulator, minecraft online, doom 1993 wasm, flappy bird, 2048, console emulator, swf player, onlinegames.stream, fs ferdows" name="keywords"/>
-<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/site.webmanifest" />
-<link rel="shortcut icon" href="/favicon.ico" />
-<meta content="#0b0f19" name="theme-color"/>
-<link href="https://onlinegames.stream/apps/" rel="canonical"/>
-<meta content="Free Browser Games, Simulators &amp; Apps | onlinegames.stream" property="og:title"/>
-<meta content="Play legendary browser games and system simulators free at onlinegames.stream. Featuring Reborn XP simulator, Minecraft, DOOM 1993, Flappy Bird, 2048, and retro console emulators." property="og:description"/>
-<meta content="website" property="og:type"/>
-<meta content="https://onlinegames.stream/apps/" property="og:url"/>
-<meta content="onlinegames.stream" property="og:site_name"/>
-<meta content="en_US" property="og:locale"/>
-<meta content="https://onlinegames.stream/og.jpg" property="og:image"/>
-<meta content="1200" property="og:image:width"/>
-<meta content="630" property="og:image:height"/>
-<meta content="onlinegames.stream - Browser Games &amp; Simulators" property="og:image:alt"/>
-<meta content="summary_large_image" name="twitter:card"/>
-<meta content="Free Browser Games, Simulators &amp; Apps | onlinegames.stream" name="twitter:title"/>
-<meta content="Play legendary browser games and system simulators free at onlinegames.stream. No downloads required." name="twitter:description"/>
-<meta content="https://onlinegames.stream/og.jpg" name="twitter:image"/>
-<meta content="onlinegames.stream Apps" name="twitter:image:alt"/>
-<meta content="strict-origin-when-cross-origin" name="referrer"/>
-<!-- Google Fonts Preconnect & Stylesheet -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded&amp;display=swap" rel="stylesheet"/>
-<link href="/css/styles.css" rel="stylesheet" type="text/css"/>
-<!-- Schema.org Structured Data -->
-<script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": "https://onlinegames.stream/apps/#webpage",
-    "url": "https://onlinegames.stream/apps/",
-    "name": "Free Browser Games, Simulators & Apps | onlinegames.stream",
-    "isPartOf": {
-      "@type": "WebSite",
-      "@id": "https://onlinegames.stream/#website",
-      "name": "onlinegames.stream",
-      "url": "https://onlinegames.stream/"
-    },
-    "description": "Curated library of standalone browser ports, system simulators, and retro games preserved for modern web browsers.",
-    "inLanguage": "en-US"
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": "https://onlinegames.stream/apps/#breadcrumb",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://onlinegames.stream/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Apps",
-        "item": "https://onlinegames.stream/apps/"
+  <meta charset="UTF-8" />
+  <title>onlinegames.stream Apps - Digital Artifacts &amp; Web Preservation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Welcome to onlinegames.stream Apps. A curated archive of high-fidelity simulators, internet culture artifacts, and historical software preserved for the modern web." />
+  <meta name="keywords"
+    content="onlinegames.stream, reborn xp, interactive, simulator, arcade, games, retro gaming, flash games, browser games, windows xp, emulator, hobby, tech, nostalgia" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <meta name="theme-color" content="#43515e">
+  <link rel="canonical" href="https://onlinegames.stream/apps/" />
+
+  
+  <meta property="og:title" content="onlinegames.stream Apps - Digital Artifacts & Web Preservation" />
+  <meta property="og:description" content="Welcome to onlinegames.stream Apps. A curated archive of high-fidelity simulators, internet culture artifacts, and historical software preserved for the modern web." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://onlinegames.stream/apps/" />
+  <meta property="og:site_name" content="onlinegames.stream" />
+  <meta property="og:image" content="https://onlinegames.stream/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="onlinegames.stream Apps - Digital Artifacts & Web Preservation">
+  <meta name="twitter:description" content="Welcome to onlinegames.stream Apps. A curated archive of high-fidelity simulators, internet culture artifacts, and historical software preserved for the modern web.">
+  <meta name="twitter:image" content="https://onlinegames.stream/og.jpg">
+  
+
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Google AdSense - Auto Ads & Verification -->
+  <meta name="google-adsense-account" content="ca-pub-4512671475286537">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537" crossorigin="anonymous"></script>
+
+  <!-- Service Worker Cleanup (Unregisters legacy push service workers and unsubscribes) -->
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          for (var i = 0; i < registrations.length; i++) {
+            var reg = registrations[i];
+            var swUrl = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || (reg.waiting && reg.waiting.scriptURL) || '';
+            if (swUrl.indexOf('2928944') !== -1 || swUrl.indexOf('push-sdk') !== -1) {
+              if (reg.pushManager) {
+                reg.pushManager.getSubscription().then(function (sub) {
+                  if (sub) sub.unsubscribe().catch(function () {});
+                }).catch(function () {});
+              }
+              reg.unregister().catch(function () {});
+            }
+          }
+        }).catch(function () {});
       }
-    ]
+    })();
+  </script>
+
+  <!-- Google Fonts Preconnect & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded&display=swap" rel="stylesheet">
+
+  <link href="/css/styles.css" rel="stylesheet" type="text/css" />
+
+  <!-- Schema.org WebSite JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "onlinegames.stream",
+    "url": "https://onlinegames.stream/",
+    "description": "An interactive digital museum of internet culture featuring classic games, preserved software, and browser emulators.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://onlinegames.stream/arcade/?search={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
   }
-]
-</script>
+  </script>
 </head>
+
 <body>
-<div class="global-loader" id="global-loader">
-<img alt="Loading..." class="loader-logo" draggable="false" src="/logo.svg"/>
+
+  
+
+  <div id="global-loader" class="global-loader">
+    <img src="/logo.svg" alt="Loading..." class="loader-logo" draggable="false" />
+  </div>
+
+  <div id="wrapper">
+    <div id="head">
+      <div id="logo"><a href="/"><img alt="onlinegames.stream Logo" src="/logo.svg" title="Home" draggable="false" /></a></div>
+      <div id="head-mid">
+        <p class="header-line1">onlinegames.stream Apps</p>
+        <p class="header-line2">A curated archive of internet culture and digital history.</p>
+        
+      </div>
+    </div>
+    <div id="nav-H">
+      <div id="nav-H-Box">
+        <div id="butn-block">
+          <ul>
+            <li>
+              <a class="Butn1 " href="/">Home</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/arcade/">Arcade</a>
+            </li>
+            <li>
+              <a class="Butn1 active-nav" href="/apps/">Apps</a>
+            </li>
+            <li>
+              <a class="Butn1 "
+                href="/directory/">Directory</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/blog/">Archives</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/about/">About</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div id="main">
+      
+
+      <div id="col-R">
+    <div class="nav-box">
+    <div class="nav-head"><h5>Featured Apps</h5></div>
+    <div class="nav-filler">
+        <div class="nav-links">
+            <ul id="dynamic-apps-list">
+                <li><a href="/apps/">Loading Apps...</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="nav-ft"></div>
 </div>
-<div id="wrapper">
-<div id="head">
-<div id="logo"><a href="/"><img alt="onlinegames.stream Logo" draggable="false" src="/logo.svg" title="Home"/></a></div>
-<div id="head-mid">
-<p class="header-line1">onlinegames.stream</p>
-<p class="header-line2">A curated archive of internet culture and digital history.</p>
-</div>
-</div>
-<div id="nav-H">
-<div id="nav-H-Box">
-<div id="butn-block">
-<ul>
-<li>
-<a class="Butn1" href="/">Home</a>
-</li>
-<li>
-<a class="Butn1" href="/arcade/">Arcade</a>
-</li>
-<li>
-<a class="Butn1 active-nav" href="/apps/">Apps</a>
-</li>
-<li>
-<a class="Butn1" href="/directory/">Directory</a>
-</li>
-<li>
-<a class="Butn1" href="/blog/">Archives</a>
-</li>
-<li>
-<a class="Butn1" href="/about/">About</a>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div id="main">
-<div style="text-align: center; margin-bottom: 15px;"><div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">✦ onlinegames.stream — Preserving Classic Web Culture, Flash Games &amp; Retro Software ✦</div></div>
-<div id="col-R">
-<div class="nav-box">
-<div class="nav-head"><h5>Featured Apps</h5></div>
-<div class="nav-filler">
-<div class="nav-links">
-<ul id="dynamic-apps-list">
-<li><a href="/apps/">Loading Apps...</a></li>
-</ul>
-</div>
-</div>
-<div class="nav-ft"></div>
-</div>
-<div class="nav-box">
-<div class="nav-head"><h5>Community</h5></div>
-<div class="nav-filler">
-<div class="nav-links">
-<ul>
-<li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
-<li><a href="/about/">About onlinegames.stream</a></li>
-<li><a href="/contact/">Contact Us</a></li>
-<li><a href="https://dsc.gg/quenq" target="_blank">Join our Discord</a></li>
-</ul>
-</div>
-</div>
-<div class="nav-ft"></div>
+
+<script>
+(function() {
+    const allApps = [
+        { name: "GTA V (WebGPU)", url: "/apps/gta-5/" },
+        { name: "Project I.G.I.", url: "/apps/project-igi/" },
+        { name: "GTA 3", url: "/apps/gta-3/" },
+        { name: "Vice City", url: "/apps/vice-city/" },
+        { name: "San Andreas", url: "/apps/san-andreas/" },
+        { name: "Minecraft", url: "/apps/minecraft/" },
+        { name: "Reborn XP", url: "/apps/reborn-xp/" },
+        { name: "Dr. Driving", url: "/apps/dr-driving/" },
+        { name: "Hill Climb Racing", url: "/apps/hill-climb-racing/" },
+        { name: "Diamond Rush", url: "/apps/diamond-rush/" },
+        { name: "3D Pinball", url: "/apps/3d-pinball-space-cadet/" },
+        { name: "Console Emulator", url: "/apps/emulator/" },
+        { name: "SWF Player", url: "/apps/swf-player/" },
+        { name: "Macintosh Classic", url: "/apps/minivmac/" },
+        { name: "Angry Birds Chrome", url: "/apps/angry-birds-chrome/" }
+    ];
+
+    const currentPath = window.location.pathname.replace(/\/+$/, "");
+
+    const availableApps = allApps.filter(app => {
+        const appPath = app.url.replace(/\/+$/, "");
+        return !currentPath.includes(appPath);
+    });
+
+    for (let i = availableApps.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableApps[i], availableApps[j]] = [availableApps[j], availableApps[i]];
+    }
+
+    const selectedApps = availableApps.slice(0, 5);
+    const listContainer = document.getElementById('dynamic-apps-list');
+    
+    if(listContainer) {
+        let html = '';
+        selectedApps.forEach(app => {
+            html += `<li><a href="${app.url}">${app.name}</a></li>`;
+        });
+        listContainer.innerHTML = html;
+    }
+})();
+</script>
+    <div class="nav-box">
+        <div class="nav-head"><h5>Community</h5></div>
+        <div class="nav-filler">
+            <div class="nav-links">
+                <ul>
+                    <li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
+                    <li><a href="/about/">About onlinegames.stream</a></li>
+                    <li><a href="/contact/">Contact Us</a></li>
+                    <li><a href="https://dsc.gg/quenq" target="_blank">Join our Discord</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="nav-ft"></div>
 </div>
 </div>
 <div id="col-L">
-<div class="cnt-box">
-<div class="cnt-head">
-<h1>Welcome to onlinegames.stream</h1>
-</div>
-<div class="cnt-filler">
-<div class="cnt-info">
-<p><strong>onlinegames.stream library</strong> is our digital sanctuary for internet culture.</p>
-<p>From high-fidelity simulators to legendary web pranks and browser ports of classic games, every item
+    <div class="cnt-box">
+        <div class="cnt-head">
+            <h1>Welcome to onlinegames.stream Apps</h1>
+        </div>
+        <div class="cnt-filler">
+            <div class="cnt-info">
+                <p><strong>The onlinegames.stream Apps library</strong> is our digital sanctuary for internet culture.</p>
+                <p>From high-fidelity simulators to legendary web pranks and browser ports of classic games, every item
                     in this library is a functional artifact. Whether you are here to revisit the golden age of
                     computing or explore a modern digital curiosity, everything is preserved to run natively in your
                     browser.</p>
 
-<!-- Responsive AdSense Banner -->
-<div class="ad-unit-wrapper" style="margin: 20px auto; text-align: center; max-width: 100%; min-height: 90px; overflow: hidden; border-radius: 4px; background: rgba(0,0,0,0.03);">
-  <ins class="adsbygoogle"
-       style="display:block"
-       data-ad-client="ca-pub-4512671475286537"
-       data-ad-slot="auto"
-       data-ad-format="auto"
-       data-full-width-responsive="true"></ins>
-  <script>
-       (adsbygoogle = window.adsbygoogle || []).push({});
-  </script>
+                <div id="apps-grid">
+
+                    <a href="/apps/gta-5/" class="apps-card"
+                        style="background-image: url('/apps/gta-5/preview.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>GTA V</h2>
+                            <p>Los Santos WebGPU + WebAssembly engine with Zero-Lag Turbo mode.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/reborn-xp/" class="apps-card"
+                        style="background-image: url('/apps/reborn-xp/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Reborn XP</h2>
+                            <p>The definitive, high-fidelity Windows XP simulation.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/minecraft/" class="apps-card"
+                        style="background-image: url('/apps/minecraft/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Minecraft</h2>
+                            <p>The full browser experience with singleplayer and multiplayer.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/vice-city/" class="apps-card"
+                        style="background-image: url('/apps/vice-city/preview.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Vice City</h2>
+                            <p>The 1986 Miami experience, running directly in your browser.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/san-andreas/" class="apps-card"
+                        style="background-image: url('/apps/san-andreas/preview.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>San Andreas</h2>
+                            <p>The San Andreas experience, running directly in your browser.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/gta-3/" class="apps-card"
+                        style="background-image: url('/apps/gta-3/preview.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>GTA 3</h2>
+                            <p>The Liberty City experience, running directly in your browser.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/project-igi/" class="apps-card"
+                        style="background-image: url('/apps/project-igi/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Project I.G.I.</h2>
+                            <p>The legendary tactical stealth FPS, running directly in your browser.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/dr-driving/" class="apps-card"
+                        style="background-image: url('/apps/dr-driving/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Dr. Driving</h2>
+                            <p>The urban driving phenomenon, with all cars and online multiplayer.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/hill-climb-racing/" class="apps-card"
+                        style="background-image: url('/apps/hill-climb-racing/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Hill Climb Racing</h2>
+                            <p>The full original mobile classic, with all vehicles, stages, and upgrades.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/diamond-rush/" class="apps-card"
+                        style="background-image: url('/apps/diamond-rush/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Diamond Rush</h2>
+                            <p>The 2006 Gameloft mobile classic, preserved in pure JavaScript.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/angry-birds-chrome/" class="apps-card"
+                        style="background-image: url('/apps/angry-birds-chrome/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Angry Birds Chrome</h2>
+                            <p>The complete, modded web version with unlimited Mighty Eagles.</p>
+                        </div>
+                    </a>
+
+                    <a href="/apps/emulator/" class="apps-card" style="background-image: url('/apps/emulator/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Console Emulator</h2>
+                            <p>Play classic console games by uploading your own ROMs.</p>
+                        </div>
+                    </a>
+                    <a href="/apps/swf-player/" class="apps-card"
+                        style="background-image: url('/apps/swf-player/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>SWF Player</h2>
+                            <p>The legacy of Flash lives on. Upload any .swf file to play.</p>
+                        </div>
+                    </a>
+                    <a href="/apps/3d-pinball-space-cadet/" class="apps-card"
+                        style="background-image: url('/apps/3d-pinball-space-cadet/og.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>3D Pinball: Space Cadet</h2>
+                            <p>Experience the classic 3D pinball game from Windows XP.</p>
+                        </div>
+                    </a>
+                    <a href="/apps/fake-updates/" class="apps-card"
+                        style="background-image: url('/apps/fake-updates/updates.jpg');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Fake Updates</h2>
+                            <p>Prank your friends with fake OS update screens.</p>
+                        </div>
+                    </a>
+                    <a href="/apps/minivmac/" class="apps-card"
+                        style="background-image: url('/apps/minivmac/MinivMac.png');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Macintosh Classic</h2>
+                            <p>Experience System 7 and the dawn of the GUI.</p>
+                        </div>
+                    </a>
+                    <a href="/nsfw/" target="_blank" class="apps-card" style="background-image: url('/apps/rickroll-og.gif');">
+                        <div class="apps-card-overlay"></div>
+                        <div class="apps-card-content">
+                            <h2>Rickroller</h2>
+                            <p>The ultimate bait link. A classic internet trap.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="cnt-ft"></div>
+    </div>
 </div>
 
-<div id="apps-grid"><a class="apps-card" href="/apps/crossy-road/" style="background-image: url('/images/thumbnails/crossy-road.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Crossy Road</h2><p>Hop across treacherous highways and rivers in this responsive arcade classic.</p></div></a><a class="apps-card" href="/apps/slope/" style="background-image: url('/images/thumbnails/slope.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Slope 3D</h2><p>High-speed endless neon runner with full keyboard and mobile steering.</p></div></a><a class="apps-card" href="/apps/bad-ice-cream/" style="background-image: url('/images/thumbnails/bad-ice-cream.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Bad Ice-Cream</h2><p>Break and create ice blocks, dodge monsters, and devour fruits.</p></div></a><a class="apps-card" href="/apps/doom/" style="background-image: url('/images/thumbnails/doom.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>DOOM (1993)</h2><p>The legendary 1993 id Software FPS classic, running WebAssembly in your browser.</p></div></a><a class="apps-card" href="/apps/cookie-clicker/" style="background-image: url('/images/thumbnails/cookie-clicker.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Cookie Clicker</h2><p>Bake millions of cookies, purchase grandmas and factories in the original idle hit.</p></div></a><a class="apps-card" href="/apps/doodle-jump/" style="background-image: url('/images/thumbnails/doodle-jump.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Doodle Jump</h2><p>The timeless vertical platformer. Bounce up platforms and reach new high scores.</p></div></a><a class="apps-card" href="/apps/2048/" style="background: linear-gradient(135deg, #edc22e, #f2b179);"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>2048</h2><p>The legendary sliding number tile puzzle game. Join the numbers to reach 2048!</p></div></a><a class="apps-card" href="/apps/flappy-bird/" style="background-image: url('/images/thumbnails/flappy-bird.jpg'); background-size: cover;"><div class="apps-card-overlay"></div><div class="apps-card-content"><h2>Flappy Bird</h2><p>The viral 2013 arcade phenomenon faithfully recreated with full physics and audio.</p></div></a>
-<a class="apps-card" href="/apps/project-igi/" style="background-image: url('/apps/project-igi/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Project I.G.I.</h2>
-<p>The legendary tactical stealth FPS, running directly in your browser.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/dr-driving/" style="background-image: url('/apps/dr-driving/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Dr. Driving</h2>
-<p>The urban driving phenomenon, with all cars and online multiplayer.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/reborn-xp/" style="background-image: url('/apps/reborn-xp/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Reborn XP</h2>
-<p>The definitive, high-fidelity Windows XP simulation.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/minecraft/" style="background-image: url('/apps/minecraft/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Minecraft</h2>
-<p>The full browser experience with singleplayer and multiplayer.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-san-andreas/" style="background-image: url('/images/thumbnails/gta-san-andreas.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA: San Andreas</h2>
-<p>Carl Johnson returns to Los Santos in this full 3D open-world crime action simulator.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/vice-city/" style="background-image: url('/apps/vice-city/preview.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA Vice City</h2>
-<p>The 1986 Miami experience with Tommy Vercetti, running directly in your browser.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-3/" style="background-image: url('/apps/gta-3/preview.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA 3</h2>
-<p>The Liberty City experience with Claude, running directly in your browser.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-4/" style="background-image: url('/images/thumbnails/gta-4.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA IV (Liberty City)</h2>
-<p>Niko Bellic arrives in Liberty City. Multi-mirror web engine with full vehicle physics.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-5/" style="background-image: url('/images/thumbnails/gta-5.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA V (3D Simulator)</h2>
-<p>Modern Los Santos metropolis with supercars, SWAT firefights, and syndicate heists.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/max-payne/" style="background-image: url('/images/thumbnails/max-payne.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Max Payne</h2>
-<p>Rockstar & Remedy's bullet-time noir masterpiece running directly in your browser.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/red-dead/" style="background-image: url('/images/thumbnails/red-dead.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Red Dead Redemption</h2>
-<p>Saddle up across the frontier in Rockstar's epic 3D wild west outlaw simulator.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-advance/" style="background-image: url('/images/thumbnails/gta-advance.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>GTA Advance</h2>
-<p>The 2004 top-down Liberty City prequel, preserved for instant web play.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-1/" style="background-image: url('/images/thumbnails/gta-1.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Grand Theft Auto (1997)</h2>
-<p>The original top-down revolution created by DMA Design & Rockstar Games.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/gta-2/" style="background-image: url('/images/thumbnails/gta-2.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Grand Theft Auto 2</h2>
-<p>Respect is everything — Anywhere City with Zaibatsu, Loonies, and Yakuza.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/bully/" style="background-image: url('/images/thumbnails/bully.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Bully (Bullworth)</h2>
-<p>Rockstar's satirical boarding school masterpiece with Jimmy Hopkins.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/midnight-club/" style="background-image: url('/images/thumbnails/midnight-club.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Midnight Club 3D</h2>
-<p>Underground illegal street racing across midnight city freeways.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/hill-climb-racing/" style="background-image: url('/apps/hill-climb-racing/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Hill Climb Racing</h2>
-<p>The full original mobile classic, with all vehicles, stages, and upgrades.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/diamond-rush/" style="background-image: url('/apps/diamond-rush/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Diamond Rush</h2>
-<p>The 2006 Gameloft mobile classic, preserved in pure JavaScript.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/angry-birds-chrome/" style="background-image: url('/apps/angry-birds-chrome/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Angry Birds Chrome</h2>
-<p>The complete, modded web version with unlimited Mighty Eagles.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/emulator/" style="background-image: url('/apps/emulator/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Console Emulator</h2>
-<p>Play classic console games by uploading your own ROMs.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/swf-player/" style="background-image: url('/apps/swf-player/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>SWF Player</h2>
-<p>The legacy of Flash lives on. Upload any .swf file to play.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/hacker-simulator/" style="background-image: url('/apps/hacker-simulator/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Hacker Simulator</h2>
-<p>A realistic, text-based hacking simulation prank.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/3d-pinball-space-cadet/" style="background-image: url('/apps/3d-pinball-space-cadet/og.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>3D Pinball: Space Cadet</h2>
-<p>Experience the classic 3D pinball game from Windows XP.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/fake-updates/" style="background-image: url('/apps/fake-updates/updates.jpg');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Fake Updates</h2>
-<p>Prank your friends with fake OS update screens.</p>
-</div>
-</a>
-<a class="apps-card" href="/apps/minivmac/" style="background-image: url('/apps/minivmac/MinivMac.png');">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Macintosh Classic</h2>
-<p>Experience System 7 and the dawn of the GUI.</p>
-</div>
-</a>
-<a class="apps-card" href="/nsfw/" style="background-image: url('https://static.quenq.com/nsfw/og.gif');" target="_blank">
-<div class="apps-card-overlay"></div>
-<div class="apps-card-content">
-<h2>Rickroller</h2>
-<p>The ultimate bait link. A classic internet trap.</p>
-</div>
-</a>
-</div>
-</div>
-</div>
-<div class="cnt-ft"></div>
-</div>
-</div>
-</div>
-</div>
-<div id="footer">
-<div id="foot-info">
-<div class="footer-column">
-<div class="ft-title">Quick Links</div>
-<div class="ft-links">
-<ul>
-<li><a href="/arcade/">The Flash Arcade</a></li>
-<li><a href="/apps/">The Apps Library</a></li>
-<li><a href="/directory/">The Directory</a></li>
-<li><a href="/blog/">The Archives</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-column">
-<div class="ft-title">Community</div>
-<div class="ft-links">
-<ul>
-<li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
-<li><a href="/about/">About Us</a></li>
-<li><a href="/contact/">Contact</a></li>
-<li><a href="https://dsc.gg/quenq" rel="noopener noreferrer" target="_blank">Join Our Discord</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-column">
-<p class="ft-title">Project onlinegames.stream</p>
-<div class="ft-links legal-links">
-<ul>
-<li><a href="/privacy-policy/">Privacy Policy</a></li>
-<li><a href="/terms-of-service/">Terms of Service</a></li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<script src="/js/common.js"></script><script src="/js/apps.js"></script></body>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div id="foot-info">
+      <div class="footer-column">
+        <div class="ft-title">Quick Links</div>
+        <div class="ft-links">
+          <ul>
+            <li><a href="/arcade/">The Flash Arcade</a></li>
+            <li><a href="/apps/">The Apps Library</a></li>
+            <li><a href="/directory/">The Directory</a></li>
+            <li><a href="/blog/">The Archives</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <div class="ft-title">Community</div>
+        <div class="ft-links">
+          <ul>
+            <li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
+            <li><a href="/about/">About Us</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="https://dsc.gg/quenq" target="_blank" rel="noopener noreferrer">Join Our Discord</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <p class="ft-title">Project onlinegames.stream</p>
+        <div class="ft-links legal-links">
+          <ul>
+            <li><a href="/privacy-policy/">Privacy Policy</a></li>
+            <li><a href="/terms-of-service/">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <script>
+    // Universal safeguard: prevent any action-btn or fullscreen-btn from jumping to page top (#)
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('#fullscreen-btn, .action-btn[href="#"]');
+      if (btn) {
+        e.preventDefault();
+      }
+    }, true);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const loader = document.getElementById('global-loader');
+      if (loader) {
+        setTimeout(function () {
+          loader.classList.add('loader-hidden');
+        }, 500);
+      }
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const container = document.querySelector('.app-container');
+
+      if (fullscreenBtn && container) {
+        let exitBtn = container.querySelector('.pseudo-exit-btn');
+        if (!exitBtn) {
+          exitBtn = document.createElement('button');
+          exitBtn.className = 'pseudo-exit-btn';
+          exitBtn.setAttribute('type', 'button');
+          exitBtn.setAttribute('aria-label', 'Exit Fullscreen');
+          exitBtn.setAttribute('title', 'Exit Fullscreen');
+          exitBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          container.appendChild(exitBtn);
+        }
+
+        function togglePseudoFullscreen(enable) {
+          const active = (typeof enable === 'boolean') ? enable : !container.classList.contains('is-pseudo-fullscreen');
+          if (active) {
+            container.classList.add('is-pseudo-fullscreen');
+            document.documentElement.classList.add('pseudo-fullscreen-active');
+            document.body.classList.add('pseudo-fullscreen-active');
+          } else {
+            container.classList.remove('is-pseudo-fullscreen');
+            document.documentElement.classList.remove('pseudo-fullscreen-active');
+            document.body.classList.remove('pseudo-fullscreen-active');
+          }
+        }
+
+        exitBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          togglePseudoFullscreen(false);
+        });
+
+        fullscreenBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = container.querySelector('iframe') || container;
+
+          if (isIOS || !document.fullscreenEnabled) {
+            togglePseudoFullscreen();
+            return;
+          }
+
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) { document.exitFullscreen(); }
+            else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+            return;
+          }
+
+          const req = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
+          if (req) {
+            try {
+              const promise = req.call(target);
+              if (promise && promise.catch) {
+                promise.catch(function () {
+                  togglePseudoFullscreen(true);
+                });
+              }
+            } catch (err) {
+              togglePseudoFullscreen(true);
+            }
+          } else {
+            togglePseudoFullscreen(true);
+          }
+
+          if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+            navigator.keyboard.lock(['Escape']).catch(function () {});
+          }
+        });
+
+        document.addEventListener('fullscreenchange', function () {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+              navigator.keyboard.unlock();
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && container.classList.contains('is-pseudo-fullscreen')) {
+            togglePseudoFullscreen(false);
+          }
+        });
+      }
+    });
+  </script>
+
+  
+  <script src="/js/common.js"></script>
+</body>
+
 </html>

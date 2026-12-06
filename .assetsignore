@@ -1,0 +1,13 @@
+.git
+.wrangler
+.vercel
+node_modules
+.env*
+.DS_Store
+*.log
+*.md
+cloudflare-worker.js
+wrangler.toml
+server.js
+api
+apps/gta-5/app

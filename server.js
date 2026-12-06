@@ -128,13 +128,14 @@ function renderGamePlayer(rawGameId) {
   const displayName = cg ? cg.name : gameId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   const genre = cg ? cg.genre : 'arcade';
   const playerSrc = isCrazyGame
-    ? `https://games.crazygames.com/en_US/${targetId}/index.html`
-    : `https://static.quenq.com/games/${gameId}/`;
+    ? `/api/proxy/?cg=${encodeURIComponent(targetId)}`
+    : `/api/proxy/?game=${encodeURIComponent(gameId)}`;
   const aspectRatio = isCrazyGame ? '16 / 9' : '4 / 3';
 
   return arcadeTemplate
     .replace(/\/arcade\/follow\//g, `/arcade/${gameId}/`)
-    .replace(/src="https:\/\/static\.quenq\.com\/games\/follow\/"/g, `src="${playerSrc}"`)
+    .replace(/src="\/api\/proxy\/\?game=follow"/g, `src="${playerSrc}" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups"`)
+    .replace(/src="https:\/\/static\.quenq\.com\/games\/follow\/"/g, `src="${playerSrc}" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups"`)
     .replace(/style="aspect-ratio:\s*900\s*\/\s*180;\s*height:\s*auto;"/g, `style="aspect-ratio: ${aspectRatio}; width: 100%; height: auto; max-height: 80vh; min-height: 380px;"`)
     .replace(/gameId = "follow"/g, `gameId = "${gameId}"`)
     .replace(/Play \/follow Online/g, `Play ${displayName} Online`)

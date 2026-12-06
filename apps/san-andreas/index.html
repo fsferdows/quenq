@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Play GTA San Andreas in Browser Online - Full Web Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Play the complete original GTA San Andreas directly in your web browser. Features save file management, controller support, and full 90s West Coast map." />
+  <meta name="keywords"
+    content="onlinegames.stream, reborn xp, interactive, simulator, arcade, games, retro gaming, flash games, browser games, windows xp, emulator, hobby, tech, nostalgia" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <meta name="theme-color" content="#43515e">
+  <link rel="canonical" href="https://onlinegames.stream/apps/san-andreas/" />
+
+  
+  <script>
+  (function(orig) {
+    document.createElement = function(tag, opts) {
+      const el = orig.call(document, tag, opts);
+      if (el && el.tagName === 'IFRAME') {
+        el.setAttribute('credentialless', '');
+        try { el.credentialless = true; } catch (e) {}
+      }
+      return el;
+    };
+  })(document.createElement);
+</script>
+<meta property="og:title" content="Play GTA San Andreas in Browser Online - Full Web Edition" />
+<meta property="og:description" content="Experience the full GTA San Andreas game directly in your web browser. Includes save file management, gamepad support, and instant play." />
+<meta property="og:image" content="https://onlinegames.stream/apps/san-andreas/preview.jpg" />
+<meta property="og:url" content="https://onlinegames.stream/apps/san-andreas/" />
+<meta name="twitter:title" content="Play GTA San Andreas in Browser Online - Full Web Edition" />
+<meta name="twitter:description" content="Play Grand Theft Auto: San Andreas directly in your web browser with zero downloads, save file support, and gamepad compatibility." />
+<meta name="twitter:image" content="https://onlinegames.stream/apps/san-andreas/preview.jpg" />
+<style>
+    .app-container {
+        width: 95% !important;
+    }
+
+    #app-iframe {
+        width: 100% !important;
+        aspect-ratio: 4 / 3 !important;
+        max-height: 90vh !important;
+        background-color: #171c20;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 0 auto;
+        border: none;
+        display: block;
+    }
+</style>
+
+  
+
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Google AdSense - Auto Ads & Verification -->
+  <meta name="google-adsense-account" content="ca-pub-4512671475286537">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537" crossorigin="anonymous"></script>
+
+  <!-- Service Worker Cleanup (Unregisters legacy push service workers and unsubscribes) -->
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          for (var i = 0; i < registrations.length; i++) {
+            var reg = registrations[i];
+            var swUrl = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || (reg.waiting && reg.waiting.scriptURL) || '';
+            if (swUrl.indexOf('2928944') !== -1 || swUrl.indexOf('push-sdk') !== -1) {
+              if (reg.pushManager) {
+                reg.pushManager.getSubscription().then(function (sub) {
+                  if (sub) sub.unsubscribe().catch(function () {});
+                }).catch(function () {});
+              }
+              reg.unregister().catch(function () {});
+            }
+          }
+        }).catch(function () {});
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts Preconnect & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded&display=swap" rel="stylesheet">
+
+  <link href="/css/styles.css" rel="stylesheet" type="text/css" />
+
+  <!-- Schema.org WebSite JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "onlinegames.stream",
+    "url": "https://onlinegames.stream/",
+    "description": "An interactive digital museum of internet culture featuring classic games, preserved software, and browser emulators.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://onlinegames.stream/arcade/?search={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+</head>
+
+<body>
+
+  
+
+  <div id="global-loader" class="global-loader">
+    <img src="/logo.svg" alt="Loading..." class="loader-logo" draggable="false" />
+  </div>
+
+  <div id="wrapper">
+    <div id="head">
+      <div id="logo"><a href="/"><img alt="onlinegames.stream Logo" src="/logo.svg" title="Home" draggable="false" /></a></div>
+      <div id="head-mid">
+        <p class="header-line1">GTA San Andreas</p>
+        <p class="header-line2">The San Andreas experience, running directly in your browser.</p>
+        
+      </div>
+    </div>
+    <div id="nav-H">
+      <div id="nav-H-Box">
+        <div id="butn-block">
+          <ul>
+            <li>
+              <a class="Butn1 " href="/">Home</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/arcade/">Arcade</a>
+            </li>
+            <li>
+              <a class="Butn1 active-nav" href="/apps/">Apps</a>
+            </li>
+            <li>
+              <a class="Butn1 "
+                href="/directory/">Directory</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/blog/">Archives</a>
+            </li>
+            <li>
+              <a class="Butn1 " href="/about/">About</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div id="main">
+      
+
+      <div class="app-container">
+    <iframe id="app-iframe" src="/apps/san-andreas/app/"
+        allow="accelerometer; autoplay; bluetooth; camera; clipboard-read; clipboard-write; cross-origin-isolated; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; window-management; xr-spatial-tracking; keyboard-map"
+        allowfullscreen="true"></iframe>
+    <div class="player-controls">
+        <a href="#" id="share-btn" class="action-btn">
+    <svg viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"></path></svg>
+Share</a>
+        <a href="#" id="fullscreen-btn" class="action-btn">
+    <svg viewBox="0 0 24 24"><path d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17H7V14H5V19H10V17Z"></path></svg>
+Fullscreen</a>
+    </div>
+</div>
+
+<div id="col-L">
+    <div class="cnt-box">
+        <div class="cnt-head">
+            <h1>About San Andreas Online</h1>
+        </div>
+        <div class="cnt-filler">
+            <div class="cnt-info">
+                <p>San Andreas Web Edition brings the legendary open-world experience of 1992 California and Nevada directly into your browser. Spanning three iconic cities (Los Santos, San Fierro, and Las Venturas) along with vast countrysides and desert highways, San Andreas stands as one of the greatest achievements in gaming history.</p>
+
+                <p>The story follows Carl "CJ" Johnson, who returns home to Grove Street after five years in Liberty City following the murder of his mother. Immediately framed for homicide by the corrupt C.R.A.S.H. police unit, CJ must fight through gang rivalries, family betrayals, and government conspiracies to rebuild his neighborhood and take control of the state.</p>
+
+                <p>This technical web edition runs natively in modern browsers via WebAssembly and WebGL acceleration. There are zero downloads and no installations required because game assets stream dynamically as you play, preserving the complete story, map, original radio stations, and vehicle physics of the 2004 classic.</p>
+
+                <p><strong>Key Features:</strong></p>
+                <ul style="margin-bottom: 20px;">
+                    <li><strong>Integrated Save Manager:</strong> Download raw save files (<code>.b</code> saves) directly to your device for safekeeping, or upload existing PC and PS2 save files to resume your journey anytime.</li>
+                    <li><strong>Instant Access:</strong> No large initial downloads or setup. The WebAssembly engine loads in seconds and streams the map seamlessly as you drive and fly.</li>
+                    <li><strong>Cross-Platform Support:</strong> Play with a standard keyboard and mouse on desktop, connect USB or Bluetooth gamepads, or use integrated on-screen touch controls on mobile devices.</li>
+                </ul>
+
+                <p><a href="/blog/ultimate-gta-san-andreas-cheats/" target="_blank"><strong>Looking for Cheats? Click here to view the complete list of all 88 GTA San Andreas cheat codes.</strong></a></p>
+            </div>
+        </div>
+        <div class="cnt-ft"></div>
+    </div>
+
+    
+
+    <div class="cnt-box">
+        <div class="cnt-head"><h2>Frequently Asked Questions</h2></div>
+        <div class="cnt-filler">
+            <div class="cnt-info">
+                <div class="faq-item">
+                    <button class="faq-question">How does the Save Manager work in GTA San Andreas?</button>
+                    <div class="faq-answer"><p>The built-in Save Manager gives you complete control over your game progress. When you save your game at any safehouse (like the Johnson House on Grove Street), you can download the raw save file (<code>sf*.b</code>) directly to your computer. You can also upload any compatible PC or PS2 save file to instantly resume your game or test 100% completion saves.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Does San Andreas support gamepads and mobile touch controls?</button>
+                    <div class="faq-answer"><p>Yes! Standard USB and Bluetooth gamepads (including official Xbox and PlayStation controllers) are recognized automatically upon pressing any button. If you are playing on a tablet or smartphone, an intuitive on-screen touch layout will appear. We recommend playing in landscape mode and using the Fullscreen button for the best experience.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Why does the game show a black screen or run slowly?</button>
+                    <div class="faq-answer"><p>If the game takes too long to load, shows a blank black screen, or stutters, please check that <strong>Hardware Acceleration</strong> is enabled in your browser settings (Settings &gt; System &gt; Use graphics acceleration when available). This allows your graphics card (GPU) to render 3D scenes via WebGL smoothly.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Why are swimming, vehicle physics, or missions behaving abnormally?</button>
+                    <div class="faq-answer"><p>The original Grand Theft Auto game engines were designed around a strict 30 FPS timing clock. Running at unlocked frame rates (60+ FPS or 144Hz monitors) can occasionally cause physics glitches. If you encounter mission-breaking physics, open the in-game display options and enable the <strong>Frame Limiter</strong>.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Can I enter classic PC cheat codes?</button>
+                    <div class="faq-answer"><p>Yes, all classic PC keyboard cheat codes work directly while playing! Simply type the cheat letters on your keyboard during gameplay without pausing.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What should I do if my laptop or phone gets warm?</button>
+                    <div class="faq-answer"><p>Rendering a complex 3D open-world game inside a browser engine demands sustained processor and GPU power. If your device begins to heat up or battery drains quickly, cap your in-game framerate to 30 FPS and close any background browser tabs. This keeps your device running cool and provides steady, smooth performance.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="cnt-ft"></div>
+    </div>
+</div>
+
+<div id="col-R">
+    <div class="nav-box">
+    <div class="nav-head"><h5>Featured Apps</h5></div>
+    <div class="nav-filler">
+        <div class="nav-links">
+            <ul id="dynamic-apps-list">
+                <li><a href="/apps/">Loading Apps...</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="nav-ft"></div>
+</div>
+
+<script>
+(function() {
+    const allApps = [
+        { name: "Project I.G.I.", url: "/apps/project-igi/" },
+        { name: "GTA 3", url: "/apps/gta-3/" },
+        { name: "Vice City", url: "/apps/vice-city/" },
+        { name: "San Andreas", url: "/apps/san-andreas/" },
+        { name: "Minecraft", url: "/apps/minecraft/" },
+        { name: "Reborn XP", url: "/apps/reborn-xp/" },
+        { name: "Dr. Driving", url: "/apps/dr-driving/" },
+        { name: "Hill Climb Racing", url: "/apps/hill-climb-racing/" },
+        { name: "Diamond Rush", url: "/apps/diamond-rush/" },
+        { name: "3D Pinball", url: "/apps/3d-pinball-space-cadet/" },
+        { name: "Console Emulator", url: "/apps/emulator/" },
+        { name: "SWF Player", url: "/apps/swf-player/" },
+        { name: "Macintosh Classic", url: "/apps/minivmac/" },
+        { name: "Angry Birds Chrome", url: "/apps/angry-birds-chrome/" }
+    ];
+
+    const currentPath = window.location.pathname.replace(/\/+$/, "");
+
+    const availableApps = allApps.filter(app => {
+        const appPath = app.url.replace(/\/+$/, "");
+        return !currentPath.includes(appPath);
+    });
+
+    for (let i = availableApps.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableApps[i], availableApps[j]] = [availableApps[j], availableApps[i]];
+    }
+
+    const selectedApps = availableApps.slice(0, 5);
+    const listContainer = document.getElementById('dynamic-apps-list');
+    
+    if(listContainer) {
+        let html = '';
+        selectedApps.forEach(app => {
+            html += `<li><a href="${app.url}">${app.name}</a></li>`;
+        });
+        listContainer.innerHTML = html;
+    }
+})();
+</script>
+    <div class="nav-box">
+        <div class="nav-head"><h5>Community</h5></div>
+        <div class="nav-filler">
+            <div class="nav-links">
+                <ul>
+                    <li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
+                    <li><a href="/about/">About onlinegames.stream</a></li>
+                    <li><a href="/contact/">Contact Us</a></li>
+                    <li><a href="https://dsc.gg/quenq" target="_blank">Join our Discord</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="nav-ft"></div>
+</div>
+    
+</div>
+
+
+    </div>
+  </div>
+
+  <div id="footer">
+    <div id="foot-info">
+      <div class="footer-column">
+        <div class="ft-title">Quick Links</div>
+        <div class="ft-links">
+          <ul>
+            <li><a href="/arcade/">The Flash Arcade</a></li>
+            <li><a href="/apps/">The Apps Library</a></li>
+            <li><a href="/directory/">The Directory</a></li>
+            <li><a href="/blog/">The Archives</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <div class="ft-title">Community</div>
+        <div class="ft-links">
+          <ul>
+            <li><a href="https://kwenk.com" target="_blank">Kwenk</a></li>
+            <li><a href="/about/">About Us</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="https://dsc.gg/quenq" target="_blank" rel="noopener noreferrer">Join Our Discord</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <p class="ft-title">Project onlinegames.stream</p>
+        <div class="ft-links legal-links">
+          <ul>
+            <li><a href="/privacy-policy/">Privacy Policy</a></li>
+            <li><a href="/terms-of-service/">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const iframe = document.getElementById('app-iframe');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const shareBtn = document.getElementById('share-btn');
+
+        function focusGame() {
+            if (iframe && iframe.contentWindow) {
+                try { iframe.contentWindow.focus(); } catch (e) { }
+            }
+        }
+
+        document.querySelector('.app-container').addEventListener('click', focusGame);
+
+        fullscreenBtn.addEventListener('click', e => {
+            e.preventDefault();
+            if (iframe.requestFullscreen) { iframe.requestFullscreen(); }
+            else if (iframe.webkitRequestFullscreen) { iframe.webkitRequestFullscreen(); }
+
+            if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+                navigator.keyboard.lock(['Escape']).catch(err => { });
+            }
+            setTimeout(focusGame, 100);
+        });
+
+        async function copyUrl(url) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(url);
+                    alert('Link copied to clipboard!');
+                    return;
+                }
+            } catch (e) { }
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                ta.style.top = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                alert('Link copied to clipboard!');
+            } catch (e) {
+                alert('Link: ' + url);
+            }
+        }
+
+        if (shareBtn) {
+            shareBtn.addEventListener('click', async e => {
+                e.preventDefault();
+                const shareUrl = window.location.href;
+                const shareData = {
+                    title: 'Play GTA San Andreas Online | onlinegames.stream Apps',
+                    text: 'Play Grand Theft Auto: San Andreas directly in your web browser with zero downloads!',
+                    url: shareUrl
+                };
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                        return;
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
+                }
+                await copyUrl(shareUrl);
+            });
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+                    navigator.keyboard.unlock();
+                }
+            }
+        });
+
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            const answer = item.querySelector('.faq-answer');
+            question.addEventListener('click', () => {
+                const is_open = item.classList.toggle('open');
+                answer.style.maxHeight = is_open ? answer.scrollHeight + "px" : null;
+            });
+        });
+    });
+</script>
+
+
+  <script>
+    // Universal safeguard: prevent any action-btn or fullscreen-btn from jumping to page top (#)
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('#fullscreen-btn, .action-btn[href="#"]');
+      if (btn) {
+        e.preventDefault();
+      }
+    }, true);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const loader = document.getElementById('global-loader');
+      if (loader) {
+        setTimeout(function () {
+          loader.classList.add('loader-hidden');
+        }, 500);
+      }
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const container = document.querySelector('.app-container');
+
+      if (fullscreenBtn && container) {
+        let exitBtn = container.querySelector('.pseudo-exit-btn');
+        if (!exitBtn) {
+          exitBtn = document.createElement('button');
+          exitBtn.className = 'pseudo-exit-btn';
+          exitBtn.setAttribute('type', 'button');
+          exitBtn.setAttribute('aria-label', 'Exit Fullscreen');
+          exitBtn.setAttribute('title', 'Exit Fullscreen');
+          exitBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          container.appendChild(exitBtn);
+        }
+
+        function togglePseudoFullscreen(enable) {
+          const active = (typeof enable === 'boolean') ? enable : !container.classList.contains('is-pseudo-fullscreen');
+          if (active) {
+            container.classList.add('is-pseudo-fullscreen');
+            document.documentElement.classList.add('pseudo-fullscreen-active');
+            document.body.classList.add('pseudo-fullscreen-active');
+          } else {
+            container.classList.remove('is-pseudo-fullscreen');
+            document.documentElement.classList.remove('pseudo-fullscreen-active');
+            document.body.classList.remove('pseudo-fullscreen-active');
+          }
+        }
+
+        exitBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          togglePseudoFullscreen(false);
+        });
+
+        fullscreenBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = container.querySelector('iframe') || container;
+
+          if (isIOS || !document.fullscreenEnabled) {
+            togglePseudoFullscreen();
+            return;
+          }
+
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) { document.exitFullscreen(); }
+            else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+            return;
+          }
+
+          const req = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
+          if (req) {
+            try {
+              const promise = req.call(target);
+              if (promise && promise.catch) {
+                promise.catch(function () {
+                  togglePseudoFullscreen(true);
+                });
+              }
+            } catch (err) {
+              togglePseudoFullscreen(true);
+            }
+          } else {
+            togglePseudoFullscreen(true);
+          }
+
+          if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+            navigator.keyboard.lock(['Escape']).catch(function () {});
+          }
+        });
+
+        document.addEventListener('fullscreenchange', function () {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+              navigator.keyboard.unlock();
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && container.classList.contains('is-pseudo-fullscreen')) {
+            togglePseudoFullscreen(false);
+          }
+        });
+      }
+    });
+  </script>
+
+  
+  <script src="/js/common.js"></script>
+</body>
+
+</html>

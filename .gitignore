@@ -3,4 +3,5 @@ node_modules/
 *.log
 scraped_pages/
 .vercel
+.wrangler/
 .env*

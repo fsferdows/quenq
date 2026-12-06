@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<title>Mini vMac</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=no"/>
+		<style>
+			html,body{background-color:black;margin:0;padding:0;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+			canvas{position:fixed;left:0;right:0;top:0;bottom:0;height:100%;width:100%}
+
+			.percentage{position:fixed;width:64px;height:64px;left:0;right:0;top:120px;bottom:0;margin:auto auto;border:0;font-family:Arial;font-weight:bold;font-size:20px;background-color:black;color:white;text-align:center}
+			.pleasewait{position:fixed;width:64px;height:64px;left:0;right:0;top:-50px;bottom:0;margin:auto auto;border:0}
+			.lds-spinner{color:white;display:inline-block;position:relative;width:64px;height:64px}
+			.lds-spinner div{transform-origin:32px 32px;animation:lds-spinner 1.2s linear infinite}
+			.lds-spinner div:after{content:" ";display:block;position:fixed;top:3px;left:29px;width:5px;height:14px;border-radius:20%;background:white}
+			.lds-spinner div:nth-child(1){transform:rotate(0deg);animation-delay:-1.1s}
+			.lds-spinner div:nth-child(2){transform:rotate(30deg);animation-delay:-1s}
+			.lds-spinner div:nth-child(3){transform:rotate(60deg);animation-delay:-0.9s}
+			.lds-spinner div:nth-child(4){transform:rotate(90deg);animation-delay:-0.8s}
+			.lds-spinner div:nth-child(5){transform:rotate(120deg);animation-delay:-0.7s}
+			.lds-spinner div:nth-child(6){transform:rotate(150deg);animation-delay:-0.6s}
+			.lds-spinner div:nth-child(7){transform:rotate(180deg);animation-delay:-0.5s}
+			.lds-spinner div:nth-child(8){transform:rotate(210deg);animation-delay:-0.4s}
+			.lds-spinner div:nth-child(9){transform:rotate(240deg);animation-delay:-0.3s}
+			.lds-spinner div:nth-child(10){transform:rotate(270deg);animation-delay:-0.2s}
+			.lds-spinner div:nth-child(11){transform:rotate(300deg);animation-delay:-0.1s}
+			.lds-spinner div:nth-child(12){transform:rotate(330deg);animation-delay:0s}
+			@keyframes lds-spinner{0%{opacity:1}100%{opacity:0}}
+		</style>
+	</head>
+	<body>
+		<div class="pleasewait"><div class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+		<div class="percentage"></div>
+		<canvas id="containerminivmac" tabindex="1"></canvas>
+		<script>
+			document.getElementById("containerminivmac").addEventListener("click", function() {
+				window.focus();
+				this.focus();
+			});
+		</script>
+
+		<script src="core.min.js"></script>
+		<script>
+
+			function getDiskImage()
+				{
+				// CREATING THE REQUEST
+				var oReq = new XMLHttpRequest();
+
+				// SETTING WHICH FILE MUST BE OBTAINED
+				oReq.open("GET", "MinivMac.dsk", true);
+
+				// SETTING THE RESPONSE TYPE
+				oReq.responseType = "blob";
+
+				// SETTING WHAT WILL HAPPEN WHEN THE REQUEST IS FULLY LOADED
+				oReq.onload = function (oEvent)
+					{
+					// CHECKING IF THE REQUEST IT'S DONE
+					if (oReq.readyState==oReq.DONE)
+						{
+						// CHECKING IF THE REQUEST STATUS
+						if (oReq.status==200)
+							{
+							// GETTING THE RESPONSE CONTENT
+							finalResponse = oReq.response;
+
+							// CREATING THE FILE READER
+							var reader = new FileReader();
+
+							// SETTING WHAT WILL HAPPEN WHEN THE FILE IS READ
+							reader.onloadend = function()
+								{
+								// GETTING THE FILE CONTENT
+								base64data = reader.result;
+
+								// REMOVING THE BASE 64 HEADER
+								base64data = base64data.substring(base64data.indexOf(",") + 1, base64data.length);
+
+								// STARTING THE FILE SYSTEM
+								new FileSystemLoader();
+
+								// WAITING 1000 MS FOR THE FILE SYSTEM TO BE MOUNTED
+								setTimeout(function()
+									{
+									// STARTING THE MINIVMAC EMULATOR
+									attachScript("MinivMac.js");
+									}, 1000);
+								}
+
+							// READING THE DOWNLOADED FILE
+							reader.readAsDataURL(finalResponse);
+							}
+							else
+							{
+							// IF THERE IS AN ERROR, THE REQUEST IS EXECUTED ONE MORE TIME
+							getDiskImage();
+							}
+						}
+					};
+
+				// SETTING WHAT WILL HAPPEN WHEN THE REQUEST IS DOWNLOADING THE FILE
+				oReq.onprogress = function (oEvent)
+					{
+					// CHECKING IF THERE IS A FILE SIZE
+					if (oEvent.total>0)
+						{
+						// UPDATING THE PERCENTAGE LABEL
+						document.getElementsByClassName("percentage")[0].innerHTML = Math.floor(oEvent.loaded * 100 / oEvent.total) + "%";
+						}
+					};
+
+				// IF DURING THE REQUEST IS AN ERROR, THE REQUEST IS EXECUTED ONE MORE TIME
+				oReq.onerror = function(){setTimeout(function(){getDiskImage();},1000);};
+
+				// IF DURING THE REQUEST IS A TIMEOUT, THE REQUEST IS EXECUTED ONE MORE TIME
+				oReq.ontimeout = function(e){setTimeout(function(){getDiskImage();},1000);};
+
+				// EXECUTING THE REQUEST
+				oReq.send(null);
+				}
+
+			// REQUESTING THE DISK IMAGE
+			getDiskImage();
+
+			if ("serviceWorker" in navigator)
+				{
+				navigator.serviceWorker.register("worker.js").then(function(registration)
+					{
+					// Registration successful
+					//console.log("ServiceWorker registration successful with scope: " + registration.scope);
+					}).catch(function(err)
+					{
+					// Registration failed
+					//console.log("ServiceWorker registration failed: " + err);
+					});
+				}
+		</script>
+	</body>
+</html>

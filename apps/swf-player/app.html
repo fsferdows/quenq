@@ -123,7 +123,7 @@
     }
     #file-input { display: none; }
   </style>
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+  <script src="./ruffle/ruffle.js"></script>
 </head>
 <body>
   <div id="toolbar">
@@ -132,14 +132,12 @@
     
     <select class="tool-select" id="sample-select">
       <option value="">-- Load Featured Game --</option>
-      <option value="https://static.quenq.com/games/bear-in-the-big-blue-house-help-bear-bake/bear-in-the-big-blue-house-help-bear-bake.swf">Bear in Big Blue House</option>
-      <option value="https://static.quenq.com/games/antbuster/antbuster.swf">Antbuster Defense</option>
-      <option value="https://static.quenq.com/games/feedme/feedme.swf">Feed Me (Classic)</option>
-      <option value="https://static.quenq.com/games/cow-and-chicken-ballet-parking/cow-and-chicken-ballet-parking.swf">Ballet Parking</option>
-      <option value="https://static.quenq.com/games/epicbattlefantasy2/epicbattlefantasy2.swf">Epic Battle Fantasy 2</option>
-      <option value="https://static.quenq.com/games/pandemic/pandemic.swf">Pandemic</option>
-      <option value="https://static.quenq.com/games/sonic-on-angel-island/sonic-on-angel-island.swf">Sonic Angel Island</option>
-      <option value="https://static.quenq.com/games/ufomania/ufomania.swf">UFO Mania</option>
+      <option value="./swfs/bear-in-the-big-blue-house-help-bear-bake.swf">Bear in Big Blue House</option>
+      <option value="./swfs/antbuster.swf">Antbuster Defense</option>
+      <option value="./swfs/cow-and-chicken-ballet-parking.swf">Ballet Parking</option>
+      <option value="./swfs/pandemic.swf">Pandemic</option>
+      <option value="./swfs/sonic-on-angel-island.swf">Sonic Angel Island</option>
+      <option value="./swfs/ufomania.swf">UFO Mania</option>
     </select>
 
     <button class="tool-btn" id="fs-btn">⛶ Fullscreen</button>

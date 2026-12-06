@@ -8,20 +8,20 @@ const APP_MAP = {
     base: 'https://xp.quenq.com/'
   },
   'gta-3': {
-    target: 'https://iii.quenq.com',
-    base: 'https://iii.quenq.com/'
+    target: 'https://games.crazygames.com/en_US/grand-action-simulator-new-york-car-gang/index.html',
+    base: 'https://games.crazygames.com/en_US/grand-action-simulator-new-york-car-gang/'
   },
   'gta-iii': {
-    target: 'https://iii.quenq.com',
-    base: 'https://iii.quenq.com/'
+    target: 'https://games.crazygames.com/en_US/grand-action-simulator-new-york-car-gang/index.html',
+    base: 'https://games.crazygames.com/en_US/grand-action-simulator-new-york-car-gang/'
   },
   'vice-city': {
-    target: 'https://vc.quenq.com',
-    base: 'https://vc.quenq.com/'
+    target: 'https://games.crazygames.com/en_US/free-rally-vice/index.html',
+    base: 'https://games.crazygames.com/en_US/free-rally-vice/'
   },
   'gta-vice-city': {
-    target: 'https://vc.quenq.com',
-    base: 'https://vc.quenq.com/'
+    target: 'https://games.crazygames.com/en_US/free-rally-vice/index.html',
+    base: 'https://games.crazygames.com/en_US/free-rally-vice/'
   },
   'diamond-rush': {
     target: 'https://static.quenq.com/apps/diamond-rush/app',
@@ -121,6 +121,7 @@ module.exports = async (req, res) => {
     targetUrl = APP_MAP[appKey].target;
     baseUrl = APP_MAP[appKey].base;
     if (appKey === 'reborn-xp') isRebornXP = true;
+    if (isViceCity || isGTA3 || targetUrl.includes('crazygames.com')) isCrazyGames = true;
   } else if (gameKey) {
     targetUrl = `https://static.quenq.com/games/${gameKey}/`;
     baseUrl = `https://static.quenq.com/games/${gameKey}/`;
@@ -158,7 +159,7 @@ module.exports = async (req, res) => {
 
   if (isCrazyGames) {
     reqHeaders['Referer'] = 'https://games.crazygames.com/';
-  } else if (isRebornXP || isViceCity || isGTA3) {
+  } else if (isRebornXP) {
     reqHeaders['Referer'] = 'https://quenq.com/';
   }
 
@@ -226,14 +227,19 @@ module.exports = async (req, res) => {
       html = html.replace(/window\.location\.replace\(["']https:\/\/quenq\.com[^"']*["']\)/g, 'void 0');
     }
 
-    // CrazyGames embedding unblock & referrer spoofing
+    // CrazyGames embedding unblock, redirect suppression & referrer spoofing
     if (isCrazyGames) {
       html = html.replace(/"disableEmbedding":\s*true/g, '"disableEmbedding":false');
       html = html.replace(/"forceEmbeddedExternally":\s*true/g, '"forceEmbeddedExternally":false');
       html = html.replace(/"showAdOnExternal":\s*"ALWAYS"/g, '"showAdOnExternal":"DEFAULT"');
+      html = html.replace(/"gameLink":\s*"https:\/\/[^"]+"/g, '"gameLink":"#"');
+      html = html.replace(/"categoryLink":\s*"https:\/\/[^"]+"/g, '"categoryLink":"#"');
+      html = html.replace(/window\s*===\s*window\.top/g, 'false');
+      html = html.replace(/window\.top\.location/g, 'window.location');
+      html = html.replace(/top\.location/g, 'window.location');
       html = html.replace(
         /var\s+options\s*=\s*\{/g,
-        'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"showAdOnExternal":"DEFAULT",'
+        'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"showAdOnExternal":"DEFAULT","gameLink":"#","categoryLink":"#",'
       );
       const cgOverride = `
       <script>
@@ -247,6 +253,33 @@ module.exports = async (req, res) => {
           if (window.czyVariables) {
             window.czyVariables.forceEmbeddedExternally = false;
           }
+          // Neutralize window.location and window.open redirects to crazygames/quenq
+          try {
+            var origReplace = window.location.replace;
+            window.location.replace = function(url) {
+              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
+                console.warn('[Proxy] Neutralized redirect to:', url);
+                return;
+              }
+              return origReplace.apply(this, arguments);
+            };
+            var origAssign = window.location.assign;
+            window.location.assign = function(url) {
+              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
+                console.warn('[Proxy] Neutralized assign to:', url);
+                return;
+              }
+              return origAssign.apply(this, arguments);
+            };
+            var origOpen = window.open;
+            window.open = function(url) {
+              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
+                console.warn('[Proxy] Neutralized window.open to:', url);
+                return null;
+              }
+              return origOpen.apply(this, arguments);
+            };
+          } catch(e) {}
           var _cg = null;
           try {
             Object.defineProperty(window, 'Crazygames', {
@@ -262,6 +295,8 @@ module.exports = async (req, res) => {
                       opts.disableEmbedding = false;
                       opts.forceEmbeddedExternally = false;
                       opts.showAdOnExternal = 'DEFAULT';
+                      opts.gameLink = '#';
+                      opts.categoryLink = '#';
                     }
                     return rawLoad.apply(this, arguments);
                   };
@@ -274,6 +309,8 @@ module.exports = async (req, res) => {
               window.options.disableEmbedding = false;
               window.options.forceEmbeddedExternally = false;
               window.options.showAdOnExternal = 'DEFAULT';
+              window.options.gameLink = '#';
+              window.options.categoryLink = '#';
             }
           });
         })();
@@ -295,14 +332,30 @@ module.exports = async (req, res) => {
     );
     res.setHeader('X-Frame-Options', 'ALLOWALL');
 
-    return res.status(200).send(html);
+    if (typeof res.status === 'function') {
+      return res.status(200).send(html);
+    }
+    res.statusCode = 200;
+    return res.end(html);
   } catch (err) {
     if (isViceCity) {
-      return res.redirect(302, '/api/proxy/?cg=free-rally-vice');
+      if (typeof res.redirect === 'function') {
+        return res.redirect(302, '/api/proxy/?cg=free-rally-vice');
+      }
+      res.writeHead(302, { Location: '/api/proxy/?cg=free-rally-vice' });
+      return res.end();
     }
     if (isGTA3) {
-      return res.redirect(302, '/api/proxy/?cg=grand-action-simulator-new-york-car-gang');
+      if (typeof res.redirect === 'function') {
+        return res.redirect(302, '/api/proxy/?cg=grand-action-simulator-new-york-car-gang');
+      }
+      res.writeHead(302, { Location: '/api/proxy/?cg=grand-action-simulator-new-york-car-gang' });
+      return res.end();
     }
-    return res.status(502).send('Error proxying game: ' + err.message);
+    if (typeof res.status === 'function') {
+      return res.status(502).send('Error proxying game: ' + err.message);
+    }
+    res.statusCode = 502;
+    return res.end('Error proxying game: ' + err.message);
   }
 };

@@ -5,17 +5,17 @@
 <meta name="google-adsense-account" content="ca-pub-4512671475286537">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4512671475286537" crossorigin="anonymous"></script>
   <meta charset="utf-8"/>
-  <title>Play GTA V Online - Los Santos 3D Simulator &amp; WebAssembly Engine | onlinegames.stream</title>
+  <title>Play GTA V Online - FivePlay WebGPU &amp; WASM Edition | onlinegames.stream</title>
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
-  <meta content="Play Grand Theft Auto V (GTA 5) online in your browser. Powered by native WebAssembly and WebGL engines with multi-mirror failover. Drive hypercars, execute heists, zero downloads." name="description"/>
-  <meta content="gta v, gta 5 online, playgta5, fiveplay, los santos, open world, browser games, michael, franklin, trevor, onlinegames.stream, fs ferdows" name="keywords"/>
+  <meta content="Play Grand Theft Auto V (GTA 5) directly in your browser. Reverse-engineered FivePlay WebGPU + WebAssembly engine hosted on onlinegames.stream with Zero-Lag Turbo mode, Story &amp; Sandbox saves, zero downloads." name="description"/>
+  <meta content="gta v, gta 5 online, play gta v browser, fiveplay, los santos, open world, webgpu gta 5, onlinegames.stream, fs ferdows" name="keywords"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/site.webmanifest" />
-<link rel="shortcut icon" href="/favicon.ico" />
-<meta content="#0b0f19" name="theme-color"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <meta content="#0b0f19" name="theme-color"/>
   <link href="/css/styles.css" rel="stylesheet" type="text/css"/>
   <style>
     .app-container { width: 95% !important; margin: 0 auto; }
@@ -25,40 +25,60 @@
       gap: 8px;
       margin-bottom: 12px;
       justify-content: center;
-      background: #191f28;
+      background: #141923;
       padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #303b44;
+      border-radius: 10px;
+      border: 1px solid #2b3545;
     }
     .mirror-btn {
-      background: #252e3b;
-      color: #e0e6ed;
-      border: 1px solid #4a5a6e;
-      border-radius: 6px;
+      background: #202836;
+      color: #e4e9f2;
+      border: 1px solid #3c4a60;
+      border-radius: 8px;
       padding: 8px 14px;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.16s ease;
       font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .mirror-btn:hover {
-      background: #344254;
-      border-color: #7047eb;
+      background: #2c374b;
+      border-color: #8bf526;
       color: #fff;
     }
     .mirror-btn.active {
-      background: linear-gradient(135deg, #7047eb 0%, #00d2ff 100%);
-      color: #fff;
+      background: linear-gradient(135deg, #67e327 0%, #22c55e 100%);
+      color: #0b0e17;
       border-color: transparent;
-      box-shadow: 0 2px 10px rgba(112, 71, 235, 0.4);
+      box-shadow: 0 2px 12px rgba(103, 227, 39, 0.35);
     }
+    .turbo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(103,227,39,0.12), rgba(112,71,235,0.12));
+      border: 1px solid rgba(103,227,39,0.35);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #d7e3f4;
+    }
+    .turbo-banner strong { color: #8bf526; }
     #app-iframe {
       width: 100% !important;
-      aspect-ratio: 16 / 9 !important;
-      max-height: 85vh !important;
-      background-color: #0b0e17;
-      border-radius: 8px;
+      height: 78vh;
+      min-height: 540px;
+      max-height: 860px;
+      background-color: #090c14;
+      border-radius: 10px;
       overflow: hidden;
       margin: 0 auto;
       border: 1px solid #303b44;
@@ -67,7 +87,8 @@
     }
     @media (max-width: 768px) {
       .mirror-bar { flex-direction: column; align-items: stretch; }
-      .mirror-btn { text-align: center; font-size: 12px; padding: 7px 10px; }
+      .mirror-btn { justify-content: center; font-size: 12px; padding: 8px 10px; }
+      #app-iframe { height: 74vh; min-height: 460px; }
     }
   </style>
 </head>
@@ -81,8 +102,8 @@
     <div id="head">
       <div id="logo"><a href="/"><img alt="onlinegames.stream Logo" draggable="false" src="/logo.svg" title="Home"/></a></div>
       <div id="head-mid">
-        <p class="header-line1">GTA V (Grand Theft Auto V Online)</p>
-        <p class="header-line2">Direct browser edition with multi-mirror engine support — supercars, tactical heists, and open-world combat.</p>
+        <p class="header-line1">GTA V (FivePlay WebGPU Engine)</p>
+        <p class="header-line2">Full WebGPU &amp; WebAssembly GTA V port with Story Mode, Sandbox Mode, and Zero-Lag Turbo tuning.</p>
       </div>
     </div>
 
@@ -102,31 +123,38 @@
     </div>
 
     <div id="main">
-      <div style="text-align: center; margin-bottom: 15px;">
+      <div style="text-align: center; margin-bottom: 12px;">
         <div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-          ✦ onlinegames.stream — Reverse Engineered Web Editions of Rockstar &amp; GTA Classics ✦
+          ✦ onlinegames.stream — GTA V WebGPU Engine (Gzip-Streamed WASM &amp; Zero-Lag Performance Mode) ✦
         </div>
       </div>
 
       <div class="app-container">
-        <!-- Multi-Mirror Server Switcher -->
-        <div class="mirror-bar">
-          <button class="mirror-btn active" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="3D Los Santos Crime & Heist Simulator (WebGL)">
-            ⚡ Mirror 1: Los Santos 3D Crime Engine (Active)
-          </button>
-          <button class="mirror-btn" data-src="/api/proxy/?cg=madalin-stunt-cars-2" title="Los Santos Supercar Stunts & Open World (WebGL)">
-            🚀 Mirror 2: Los Santos Stunt Arena (Active)
-          </button>
-          <button class="mirror-btn" data-src="/api/proxy/?cg=grand-action-simulator-new-york-car-gang" title="Open World 3D Gangster Simulator (WebGL)">
-            🚗 Mirror 3: Grand Action Crime 3D (Active)
-          </button>
-          <button class="mirror-btn" data-src="/api/proxy/?cg=vegas-clash-3d" title="Tactical 3D Open Combat (WebGL)">
-            🏎️ Mirror 4: Los Santos Tactical 3D (Active)
-          </button>
+        <div class="turbo-banner">
+          <span><strong>⚡ Zero-Lag Turbo Active:</strong> Pre-tuned at 75% render scale with FXAA &amp; shadow-pass offload (~33% fewer GPU draws), OPFS local disk caching, and gzip-streamed WASM (`18.9 MB`).</span>
+          <span>Requires Chromium WebGPU (Chrome / Edge / Brave / Opera).</span>
         </div>
 
-        <iframe id="app-iframe" src="/api/proxy/?cg=gangster-contract-mafia-wars" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" title="GTA V Online Web Engine"></iframe>
-        
+        <div class="mirror-bar">
+          <button class="mirror-btn active" data-src="/apps/gta-5/app/launcher.html" title="Full FivePlay Launcher with Save Profiles, Story & Sandbox, Graphics & Mods">
+            🚀 Full Launcher (Story &amp; Sandbox)
+          </button>
+          <button class="mirror-btn" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
+            ⚡ Instant Play: Turbo Sandbox
+          </button>
+          <button class="mirror-btn" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
+            📖 Instant Play: Turbo Story
+          </button>
+          <button class="mirror-btn" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Lightweight WebGL 3D Fallback for devices without WebGPU">
+            🚗 Lightweight WebGL Fallback
+          </button>
+          <a class="mirror-btn" href="/apps/gta-5/app/launcher.html" target="_blank" rel="noopener" title="Open in Dedicated Tab for maximum dedicated RAM & GPU performance">
+            ↗ Dedicated Tab
+          </a>
+        </div>
+
+        <iframe id="app-iframe" src="/apps/gta-5/app/launcher.html" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock; cross-origin-isolated" allowfullscreen="true" title="GTA V WebGPU Engine"></iframe>
+
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
             <svg viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"/></svg>
@@ -145,34 +173,28 @@
       <div id="col-L">
         <div class="cnt-box">
           <div class="cnt-head">
-            <h1>About Grand Theft Auto V (Web Edition)</h1>
+            <h1>About Grand Theft Auto V (WebGPU Web Edition)</h1>
           </div>
           <div class="cnt-filler">
             <div class="cnt-info">
-              <p>Step into the modern sun-drenched playground of <strong>Grand Theft Auto V</strong>. Set in the bustling sprawl of Southern California's Los Santos and Blaine County, this browser web edition delivers the freedom to cruise through skyscrapers, execute daring tactical robberies, and build a criminal reputation without downloading large installation packages.</p>
-              
-              <p>Our reverse engineering implementation features multiple web mirrors:</p>
+              <p>Play the authentic <strong>Grand Theft Auto V</strong> WebGPU + WebAssembly engine directly in your browser with both <strong>Story Mode</strong> (local save persistence) and <strong>Sandbox Mode</strong> (instant Los Santos free roam), optimized for smooth frame pacing on onlinegames.stream.</p>
+
+              <h3>⚡ Low-Lag Performance Optimizations</h3>
               <ul style="margin: 10px 0 15px 20px; line-height: 1.8;">
-                <li><strong>Mirror 1 (PlayGTA5 WASM):</strong> The authentic WebAssembly compiled engine with Scaleform loading screens, pointer lock, and live input mapping.</li>
-                <li><strong>Mirror 2 (FivePlay WASM):</strong> High-availability alternative cluster server.</li>
-                <li><strong>Mirror 3 &amp; 4 (Los Santos 3D WebGL):</strong> High-FPS open-world tactical sandbox with hypercars, SWAT confrontations, and weapon progression.</li>
+                <li><strong>Gzip-Streamed WASM Engine:</strong> Compresses the 63.2 MB WebAssembly core down to 18.9 MB for 3.3x faster startup with streaming compilation.</li>
+                <li><strong>Turbo 60 FPS Graphics Profile:</strong> Disables costly cascade shadow passes (~33% of WebGPU draws), scales HiDPI backbuffers cleanly (75% render scale + FXAA), and enables OPFS local block caching so revisited blocks load from SSD at zero network latency.</li>
+                <li><strong>Dedicated Tab Support:</strong> Click <em>Dedicated Tab</em> above on laptops with 4–8 GB RAM to allocate maximum memory and WebGPU resources cleanly.</li>
               </ul>
 
               <h3>🎮 Controls Guide</h3>
               <ul style="margin: 10px 0 20px 20px; line-height: 1.8;">
-                <li><strong>Click canvas:</strong> Lock mouse pointer (for 3D camera control)</li>
-                <li><strong>W, A, S, D:</strong> Move, Accelerate, Steer Vehicle</li>
-                <li><strong>Mouse:</strong> Look &amp; Aim Crosshairs</li>
-                <li><strong>Left Click:</strong> Fire Weapon / Melee Attack</li>
-                <li><strong>Right Click:</strong> Precise Aiming</li>
-                <li><strong>F / E:</strong> Enter / Exit Vehicle</li>
-                <li><strong>Spacebar:</strong> Jump / Handbrake</li>
-                <li><strong>Shift:</strong> Sprint</li>
-                <li><strong>R:</strong> Reload Weapon</li>
-                <li><strong>ESC:</strong> Release mouse pointer lock</li>
+                <li><strong>Click canvas:</strong> Lock mouse pointer (3D camera &amp; aiming) &bull; <strong>ESC:</strong> Release pointer lock</li>
+                <li><strong>W, A, S, D:</strong> Move / Steer Vehicle &bull; <strong>Shift:</strong> Sprint &bull; <strong>Space:</strong> Jump / Handbrake</li>
+                <li><strong>F:</strong> Enter / Exit Vehicle &bull; <strong>Left Click / Right Click:</strong> Fire / Aim</li>
+                <li><strong>= (Equals):</strong> Toggle live FPS counter &bull; <strong>Touch / Gamepad:</strong> Built-in Touch.js &amp; controller auto-detect</li>
               </ul>
 
-              <p>Developed &amp; Maintained by <strong><a href="https://github.com/fsferdows" target="_blank">FS FERDOWS</a></strong> as part of the onlinegames.stream preservation project.</p>
+              <p>Maintained by <strong><a href="https://github.com/fsferdows" target="_blank">FS FERDOWS</a></strong> on <a href="/">onlinegames.stream</a>.</p>
             </div>
           </div>
           <div class="cnt-ft"></div>
@@ -209,9 +231,9 @@
 
   <script src="/js/common.js"></script>
   <script>
-    document.querySelectorAll('.mirror-btn').forEach(btn => {
+    document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.mirror-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const iframe = document.getElementById('app-iframe');
         iframe.src = btn.dataset.src;
@@ -236,7 +258,7 @@
     if (shareBtn) {
       shareBtn.addEventListener('click', async (e) => {
         e.preventDefault();
-        const shareData = { title: 'Play GTA V Online', text: 'Play GTA V Online in your browser on onlinegames.stream!', url: window.location.href };
+        const shareData = { title: 'Play GTA V Online', text: 'Play GTA V directly in your browser on onlinegames.stream!', url: window.location.href };
         if (navigator.share) await navigator.share(shareData).catch(() => {});
         else {
           await navigator.clipboard.writeText(window.location.href);

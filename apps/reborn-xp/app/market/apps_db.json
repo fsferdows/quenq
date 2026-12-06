@@ -1,0 +1,179 @@
+[
+  {
+    "id": "notepad-plus-plus",
+    "displayName": "Notepad++",
+    "author": "Quenq",
+    "authorUrl": "https://github.com/Project-Quenq",
+    "description": "A powerful, standalone code editor with syntax highlighting. The perfect tool for developing new Reborn XP apps directly within the OS.",
+    "version": "1.1",
+    "category": "Utilities",
+    "iconUrl": "./market/icons/notepad-plus-plus.png",
+    "bundleUrl": "./market/bundles/notepad-plus-plus.zip",
+    "fileAssociations": [
+      "js",
+      "json",
+      "css",
+      "html"
+    ],
+    "config": {
+      "coreJsFilename": "notepad-plus-plus.js"
+    }
+  },
+  {
+    "id": "flashplayer",
+    "displayName": "Adobe Flash Player",
+    "author": "Quenq",
+    "authorUrl": "https://github.com/Project-Quenq/reborn-xp",
+    "description": "Plays SWF animations and games in Reborn XP using the Ruffle emulator.",
+    "version": "1.2",
+    "category": "Multimedia",
+    "iconUrl": "./market/icons/flashplayer.png",
+    "bundleUrl": "./market/bundles/flashplayer.zip",
+    "fileAssociations": [
+      "swf"
+    ],
+    "config": {
+      "coreJsFilename": "flashplayer.js"
+    }
+  },
+  {
+    "id": "minecraft",
+    "displayName": "Minecraft",
+    "author": "Eaglercraft",
+    "authorUrl": "https://eaglercraft.com/",
+    "description": "Minecraft is a game about breaking and placing blocks. Eaglecraft is not affiliated with Mojang.",
+    "version": "1.8",
+    "category": "Games",
+    "iconUrl": "./market/icons/minecraft.png",
+    "bundleUrl": "./market/bundles/minecraft.zip",
+    "config": {
+      "coreJsFilename": "webview-local.js"
+    }
+  },
+  {
+    "id": "deadshot",
+    "displayName": "Deadshot",
+    "author": "Deadshot.io",
+    "authorUrl": "https://deadshot.io/",
+    "description": "DeadShot.io is an online first-person shooter game that offers a unique blend of fast-paced action and strategic gameplay.",
+    "version": "1.0",
+    "category": "Games",
+    "iconUrl": "./market/icons/deadshot.png",
+    "bundleUrl": "./market/bundles/deadshot.zip",
+    "config": {
+      "coreJsFilename": "webview-external.js"
+    }
+  },
+  {
+    "id": "rammerhead",
+    "displayName": "Rammerhead Browser",
+    "author": "Rammerhead",
+    "authorUrl": "https://github.com/binary-person/rammerhead",
+    "description": "Rammerhead allows you to visit any blocked website in Reborn XP without restrictions. May not support all sites, the best way is to download the Reborn XP official app on Windows/Android which can load any site in Internet Explorer.",
+    "version": "1.1",
+    "category": "Internet",
+    "iconUrl": "./market/icons/rammerhead.png",
+    "bundleUrl": "./market/bundles/rammerhead.zip",
+    "config": {
+      "coreJsFilename": "webview-external.js"
+    }
+  },
+  {
+    "id": "bubble-trouble",
+    "displayName": "Bubble Trouble",
+    "author": "Kresimir Cvitanovic",
+    "authorUrl": "https://www.rebubbled.com/",
+    "description": "Bubble Trouble is an arcade game where you pop bouncing bubbles with a harpoon. Made in 2002 by Kresimir Cvitanovic, you can still play the original on Reborn XP.",
+    "version": "1.1",
+    "category": "Games",
+    "iconUrl": "./market/icons/bubble-trouble.png",
+    "bundleUrl": "./market/bundles/bubble-trouble.zip",
+    "config": {
+      "coreJsFilename": "swf-wrapper.js"
+    }
+  },
+  {
+    "id": "bonzi-buddy",
+    "displayName": "Bonzi Buddy",
+    "author": "Quenq",
+    "authorUrl": "https://github.com/Project-Quenq/bonzi-buddy",
+    "description": "Bonzi Buddy is a virtual desktop assistant that was popular in the early 2000s. It features a purple gorilla that can perform various tasks, such as singing, telling jokes, managing notes, and browsing the web. This version is a safe and virus-free recreation for Reborn XP.",
+    "version": "1.1",
+    "category": "Utilities",
+    "iconUrl": "./market/icons/bonzi-buddy.png",
+    "bundleUrl": "./market/bundles/bonzi-buddy.zip",
+    "config": {
+      "coreJsFilename": "bonzi.js"
+    }
+  },
+  {
+    "id": "boot-skin",
+    "displayName": "BootSkin",
+    "author": "Quenq",
+    "authorUrl": "https://github.com/Project-Quenq/boot-skin",
+    "description": "A utility for customizing the Reborn XP boot screen. Browse built-in skins, personalize them, or create your own.",
+    "version": "1.1",
+    "category": "Utilities",
+    "iconUrl": "./market/icons/boot-skin.png",
+    "bundleUrl": "./market/bundles/boot-skin.zip",
+    "config": {
+      "coreJsFilename": "bootskin.js"
+    }
+  },
+  {
+    "id": "angry-birds",
+    "displayName": "Angry Birds",
+    "author": "Rovio Entertainment",
+    "authorUrl": "https://www.rovio.com/",
+    "description": "The game featured the first five episodes of the classic game, exclusive episodes, and modified Angry Birds Seasons content: Season's Greedings (with four bonus levels), Cherry Blossom, Easter Eggs, Summer Pignic, and Moon Festival. Angry Birds Chrome was the second game to use redesigns of The Flock and the first for the Bad Piggies. It is restored and modded for Reborn XP, with the Mighty Eagle free instead of $0.99.",
+    "version": "1.2",
+    "category": "Games",
+    "iconUrl": "./market/icons/angry-birds.png",
+    "bundleUrl": "./market/bundles/angry-birds.zip",
+    "config": {
+      "coreJsFilename": "webview-external.js"
+    }
+  },
+  {
+    "id": "vice-city",
+    "displayName": "GTA Vice City",
+    "author": "Rockstar Games",
+    "authorUrl": "https://www.rockstargames.com/",
+    "description": "Experience the vibrant and dangerous world of Vice City in this classic open-world action-adventure game. Explore the city, complete missions, and cause mayhem in style!",
+    "version": "1.0",
+    "category": "Games",
+    "iconUrl": "./market/icons/vice-city.png",
+    "bundleUrl": "./market/bundles/vice-city.zip",
+    "config": {
+      "coreJsFilename": "webview-external.js"
+    }
+  },
+  {
+    "id": "gta-iii",
+    "displayName": "GTA III",
+    "author": "Rockstar Games",
+    "authorUrl": "https://www.rockstargames.com/",
+    "description": "GTA III is a classic open-world action-adventure game that takes place in the fictional Liberty City. Players can explore the city, complete missions, and engage in various criminal activities. This version is a faithful recreation for Reborn XP.",
+    "version": "1.0",
+    "category": "Games",
+    "iconUrl": "./market/icons/gta-iii.png",
+    "bundleUrl": "./market/bundles/gta-iii.zip",
+    "config": {
+      "coreJsFilename": "webview-external.js"
+    }
+  },
+  {
+    "id": "chatango",
+    "displayName": "Chatango",
+    "author": "Chatango",
+    "authorUrl": "https://www.chatango.com/",
+    "description": "Chatango is a web-based chat platform that allows users to create and join chat rooms on various topics. It is the official chat room for Reborn XP, providing a seamless experience for chatting with other users in real-time.",
+    "version": "1.1",
+    "category": "Internet",
+    "iconUrl": "./market/icons/chatango.png",
+    "bundleUrl": "./market/bundles/chatango.zip",
+    "config": {
+      "coreJsFilename": "webview-local.js"
+    }
+  }
+]

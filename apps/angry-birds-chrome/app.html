@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta name="robots" content="noindex, nofollow">
+    <title>Angry Birds</title>
+    <link rel="stylesheet" href="css/angry_birds_chrome.css" type="text/css">
+
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'MOCK']);
+      _gaq.push(['_trackPageview']);
+    </script>
+      <script type="text/javascript" src="fowl/fowl.nocache.js"></script>
+  </head>
+  <body>
+    
+      <script type="text/javascript">
+        function getFlashVersion() {
+            try {
+                var version;
+                try {
+                    version = new ActiveXObject("ShockwaveFlash.ShockwaveFlash").GetVariable("$version");
+                } catch (e) {
+                    version = navigator.plugins["Shockwave Flash"].description;
+                }
+                return version.replace(/\D*(\d+).*/g, "$1");
+            } catch (e) {
+                return -1;
+            }
+        }
+
+        function haveAudioSupport() {
+          
+            try {
+              if (new AudioContext()) {
+                return true;
+              }
+            } catch (ignore) { }
+
+            try {
+              if (new webkitAudioContext()) {
+                return true;
+              }
+            } catch (ignore) { }
+
+            return getFlashVersion() >= 9.0;
+          
+        }
+      </script>
+  
+
+      <script type="text/javascript">
+        if (!haveAudioSupport()) {
+          url = window.location.href;
+
+          base = url.match(/[^?#]*/);
+          query = url.match(/\?[^#]*/) || "";
+          hash = url.match(/#.*/);
+
+          query = query.toString().replace(/[?&]$/, "");
+          query = query ? query + "&" : "?";
+          query += "show=need_flash";
+
+          url = base + query;
+          if (hash) url += hash;
+
+          window.location.href = url;
+        }
+      </script>
+
+            
+            <div id='gameDiv' style="display: inline-block;">
+              <div id='playn-root'>
+                <div id="loading">
+                  <img src="images/loading_image_bird.png" />
+                </div>
+              </div>
+             
+            </div>
+    <noscript>
+      <div class="info-noscript">
+        Your web browser must have JavaScript enabled
+        in order for this application to display correctly.
+      </div>
+    </noscript>
+
+  <div style="display:none"><a class="loginButton"></a><div id="tooltip"></div><div id="fb-like-iframe"></div><div id="loginInfo"></div><input type="hidden" id="prefix" value="cors/"><div id="rightBannerContainer"></div><div id="rovionews"></div><div id="version-buttons"></div></div>
+</body>
+</html>

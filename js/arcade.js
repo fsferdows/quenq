@@ -667,8 +667,22 @@ function wireControls() {
   });
   document.getElementById('cg-theater-fullscreen')?.addEventListener('click', () => {
     const wrap = document.getElementById('cg-theater-player-frame');
-    const req = wrap && (wrap.requestFullscreen || wrap.webkitRequestFullscreen);
-    if (req) req.call(wrap).catch(() => {});
+    if (!wrap) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => wrap.classList.remove('is-pseudo-fullscreen'));
+      return;
+    }
+    if (wrap.classList.contains('is-pseudo-fullscreen')) {
+      wrap.classList.remove('is-pseudo-fullscreen');
+      return;
+    }
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const req = !isIOS && (wrap.requestFullscreen || wrap.webkitRequestFullscreen);
+    if (req) {
+      Promise.resolve(req.call(wrap)).catch(() => wrap.classList.add('is-pseudo-fullscreen'));
+    } else {
+      wrap.classList.add('is-pseudo-fullscreen');
+    }
   });
   document.getElementById('cg-theater-pin')?.addEventListener('click', () => {
     if (!currentPlayingGame) return;
@@ -684,16 +698,19 @@ function wireControls() {
     const key = btn.getAttribute('data-key');
     const code = parseInt(btn.getAttribute('data-code') || '0', 10);
     const sendKey = (type) => {
+      btn.classList.toggle('is-pressed', type === 'keydown');
       const f = document.getElementById('cg-theater-frame');
       try {
         if (f && f.contentWindow) {
           const ev = new KeyboardEvent(type, { key, keyCode: code, which: code, bubbles: true });
           f.contentWindow.document.dispatchEvent(ev);
+          f.contentWindow.dispatchEvent(ev);
         }
       } catch (_) {}
     };
     btn.addEventListener('pointerdown', (e) => { e.preventDefault(); sendKey('keydown'); });
     btn.addEventListener('pointerup', (e) => { e.preventDefault(); sendKey('keyup'); });
+    btn.addEventListener('pointerleave', () => sendKey('keyup'));
     btn.addEventListener('pointercancel', () => sendKey('keyup'));
   });
 

@@ -154,15 +154,6 @@ async function handleProxy(url) {
         (function() {
           try { Object.defineProperty(document, 'referrer', { get: function() { return 'https://www.crazygames.com/'; }, configurable: true }); } catch(e) {}
           if (window.czyVariables) window.czyVariables.forceEmbeddedExternally = false;
-          try {
-            var blockUrl = function(u) { return typeof u === 'string' && (u.indexOf('crazygames.com') !== -1 || u.indexOf('quenq.com') !== -1); };
-            var origReplace = window.location.replace;
-            window.location.replace = function(u) { if (!blockUrl(u)) return origReplace.apply(this, arguments); };
-            var origAssign = window.location.assign;
-            window.location.assign = function(u) { if (!blockUrl(u)) return origAssign.apply(this, arguments); };
-            var origOpen = window.open;
-            window.open = function(u) { return blockUrl(u) ? null : origOpen.apply(this, arguments); };
-          } catch(e) {}
           var _cg = null;
           try {
             Object.defineProperty(window, 'Crazygames', {
@@ -191,6 +182,39 @@ async function handleProxy(url) {
       <style>[class*="warning"], [class*="embedding-disallowed"], [class*="Exclusive"] { display: none !important; }</style>`;
       html = html.replace(/<head[^>]*>/i, (m) => `${m}${cgOverride}`);
     }
+
+    // Apply universal anti-external-redirect lock to ALL proxied embeds so users stay on onlinegames.stream
+    const navLock = `
+      <script>
+        (function() {
+          try {
+            var isExternalUrl = function(u) {
+              if (typeof u !== 'string' || !u) return false;
+              if (u.startsWith('/') || u.startsWith('#') || u.startsWith('blob:') || u.startsWith('data:')) return false;
+              try {
+                var parsed = new URL(u, window.location.href);
+                if (parsed.hostname === window.location.hostname || parsed.hostname.endsWith('.onlinegames.stream')) return false;
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+              } catch(_) { return false; }
+            };
+            var origReplace = window.location.replace;
+            window.location.replace = function(u) { if (!isExternalUrl(u)) return origReplace.apply(this, arguments); };
+            var origAssign = window.location.assign;
+            window.location.assign = function(u) { if (!isExternalUrl(u)) return origAssign.apply(this, arguments); };
+            var origOpen = window.open;
+            window.open = function(u) { return isExternalUrl(u) ? null : origOpen.apply(this, arguments); };
+            document.addEventListener('click', function(ev) {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+              if (a && isExternalUrl(a.getAttribute('href'))) {
+                ev.preventDefault();
+                ev.stopPropagation();
+              }
+            }, true);
+          } catch(e) {}
+        })();
+      </script>`;
+    html = html.replace(/<meta[^>]*http-equiv=["']refresh["'][^>]*>/gi, '');
+    html = html.replace(/<head[^>]*>/i, (m) => `${m}${navLock}`);
 
     return new Response(html, {
       status: 200,

@@ -75,7 +75,8 @@
     #app-iframe {
       width: 100% !important;
       height: 78vh;
-      min-height: 540px;
+      height: 78dvh;
+      min-height: 520px;
       max-height: 860px;
       background-color: #090c14;
       border-radius: 10px;
@@ -84,11 +85,59 @@
       border: 1px solid #303b44;
       display: block;
       box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+      touch-action: none;
     }
-    @media (max-width: 768px) {
-      .mirror-bar { flex-direction: column; align-items: stretch; }
-      .mirror-btn { justify-content: center; font-size: 12px; padding: 8px 10px; }
-      #app-iframe { height: 74vh; min-height: 460px; }
+    .app-container.is-pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 6px !important;
+      z-index: 9999 !important;
+      background: #090c14 !important;
+      border-radius: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .app-container.is-pseudo-fullscreen #app-iframe {
+      flex: 1 1 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      border-radius: 6px !important;
+    }
+    .pseudo-exit-btn {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 10001;
+      background: rgba(12, 13, 20, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .app-container.is-pseudo-fullscreen .pseudo-exit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (max-width: 900px) {
+      .mirror-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+      .mirror-btn { justify-content: center; font-size: 11.5px; padding: 8px 8px; min-height: 38px; text-align: center; }
+      .mirror-btn.full-span { grid-column: 1 / -1; }
+      #app-iframe { height: 64dvh; min-height: 360px; }
+    }
+    @media (max-width: 560px) {
+      .mirror-bar { grid-template-columns: 1fr; }
+      #app-iframe { height: 60dvh; min-height: 320px; }
+      .turbo-banner { font-size: 11.5px; padding: 8px 10px; }
     }
   </style>
 </head>
@@ -129,27 +178,28 @@
         </div>
       </div>
 
-      <div class="app-container">
+      <div class="app-container" id="gta5-player-box">
+        <button type="button" class="pseudo-exit-btn" id="pseudo-exit-btn">&times; Exit Fullscreen</button>
         <div class="turbo-banner">
-          <span><strong>⚡ Zero-Lag Turbo Active:</strong> Pre-tuned at 75% render scale with FXAA &amp; shadow-pass offload (~33% fewer GPU draws), OPFS local disk caching, and gzip-streamed WASM (18.9 MB).</span>
-          <span>Requires Chromium WebGPU (Chrome / Edge / Brave / Opera).</span>
+          <span id="turbo-status-text"><strong>⚡ Zero-Lag Turbo Active:</strong> 100% same-origin hosted on onlinegames.stream (75% scale, shadow offload, FXAA, gzip WASM 18.9 MB).</span>
+          <span id="device-compat-badge">Checking WebGPU &amp; Touch support...</span>
         </div>
 
         <div class="mirror-bar">
-          <button class="mirror-btn active" data-src="/apps/gta-5/app/launcher.html" title="Full FivePlay Launcher with Save Profiles, Story & Sandbox, Graphics & Mods">
+          <button class="mirror-btn full-span active" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics &amp; Touch Setup">
             🚀 Full Launcher (Story &amp; Sandbox)
           </button>
-          <button class="mirror-btn" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
+          <button class="mirror-btn" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
             ⚡ Instant Play: Turbo Sandbox
           </button>
-          <button class="mirror-btn" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
+          <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
             📖 Instant Play: Turbo Story
           </button>
-          <button class="mirror-btn" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Lightweight WebGL 3D Fallback for devices without WebGPU">
-            🚗 Lightweight WebGL Fallback
+          <button class="mirror-btn" id="btn-fallback" data-mode="fallback" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Lightweight WebGL 3D Action Fallback for iOS, Firefox, and non-WebGPU devices">
+            🚗 3D WebGL Fallback (All Devices)
           </button>
-          <a class="mirror-btn" href="/apps/gta-5/app/launcher.html" target="_blank" rel="noopener" title="Open in Dedicated Tab for maximum dedicated RAM & GPU performance">
-            ↗ Dedicated Tab
+          <a class="mirror-btn" href="/apps/gta-5/app/launcher.html" title="Play Full-Page View on onlinegames.stream">
+            ⛶ Full-Page View
           </a>
         </div>
 
@@ -194,7 +244,7 @@
                 <li><strong>= (Equals):</strong> Toggle live FPS counter &bull; <strong>Touch / Gamepad:</strong> Built-in Touch.js &amp; controller auto-detect</li>
               </ul>
 
-              <p>Maintained by <strong><a href="https://github.com/fsferdows" target="_blank">FS FERDOWS</a></strong> on <a href="/">onlinegames.stream</a>.</p>
+              <p>Hosted and maintained on <a href="/">onlinegames.stream</a> by FS FERDOWS.</p>
             </div>
           </div>
           <div class="cnt-ft"></div>
@@ -225,47 +275,105 @@
     </div>
 
     <div id="foot">
-      <p>onlinegames.stream &bull; Curated and preserved by <a href="https://github.com/fsferdows">FS FERDOWS</a></p>
+      <p>onlinegames.stream &bull; Curated and preserved by FS FERDOWS</p>
     </div>
   </div>
 
   <script src="/js/common.js"></script>
   <script>
-    document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const iframe = document.getElementById('app-iframe');
-        iframe.src = btn.dataset.src;
-      });
-    });
+    (function() {
+      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
+      const iframe = document.getElementById('app-iframe');
+      const box = document.getElementById('gta5-player-box');
+      const badge = document.getElementById('device-compat-badge');
+      const statusText = document.getElementById('turbo-status-text');
 
-    const fsBtn = document.getElementById('fullscreen-btn');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const iframe = document.getElementById('app-iframe');
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+      // Append touch & mobile low-memory tuning when user is on phone or tablet
+      if (isTouch) {
+        document.querySelectorAll('button.mirror-btn[data-mode="turbo"]').forEach(btn => {
+          btn.dataset.src = btn.dataset.src
+            .replace('scale=0.75', 'scale=0.5') + '&low=1&touch=1&bcfallback=auto';
+        });
+      }
+
+      document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (iframe) iframe.src = btn.dataset.src;
+        });
+      });
+
+      // Automatic WebGPU probe: run full WebGPU engine if available, else fall back smoothly to 3D WebGL so all devices play immediately!
+      (async function checkWebGPU() {
+        let gpuOk = false;
+        try {
+          if (navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+            const adapter = await Promise.race([
+              navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
+              new Promise(r => setTimeout(() => r(null), 3000))
+            ]);
+            gpuOk = !!adapter;
+          }
+        } catch (_) {}
+        if (gpuOk) {
+          if (badge) badge.textContent = isTouch ? '📱 WebGPU + Touch Controls Ready' : '🖥️ WebGPU Hardware Ready';
         } else {
-          if (iframe.requestFullscreen) iframe.requestFullscreen();
-          else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
+          if (badge) badge.textContent = '📱 Compatibility Mode (3D WebGL Active)';
+          if (statusText) {
+            statusText.innerHTML = '<strong>⚡ Universal Device Mode:</strong> WebGPU is unavailable on this browser, so the 3D WebGL open-world edition loaded automatically (use Chrome/Edge for WebGPU Story/Sandbox).';
+          }
+          const fbBtn = document.getElementById('btn-fallback');
+          if (fbBtn && iframe && !iframe.dataset.userPicked) {
+            document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+            fbBtn.classList.add('active');
+            iframe.src = fbBtn.dataset.src;
+          }
         }
-      });
-    }
+      })();
 
-    const shareBtn = document.getElementById('share-btn');
-    if (shareBtn) {
-      shareBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        const shareData = { title: 'Play GTA V Online', text: 'Play GTA V directly in your browser on onlinegames.stream!', url: window.location.href };
-        if (navigator.share) await navigator.share(shareData).catch(() => {});
-        else {
-          await navigator.clipboard.writeText(window.location.href);
-          alert('Link copied to clipboard!');
-        }
+      document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => {
+        b.addEventListener('click', () => { if (iframe) iframe.dataset.userPicked = '1'; });
       });
-    }
+
+      const fsBtn = document.getElementById('fullscreen-btn');
+      const exitBtn = document.getElementById('pseudo-exit-btn');
+      const togglePseudo = (on) => {
+        if (!box) return;
+        const next = typeof on === 'boolean' ? on : !box.classList.contains('is-pseudo-fullscreen');
+        box.classList.toggle('is-pseudo-fullscreen', next);
+      };
+      if (exitBtn) exitBtn.addEventListener('click', () => togglePseudo(false));
+      if (fsBtn) {
+        fsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = box || iframe;
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => togglePseudo(false));
+            return;
+          }
+          const req = target.requestFullscreen || target.webkitRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(target)).catch(() => togglePseudo(true));
+          } else {
+            togglePseudo(true);
+          }
+        });
+      }
+
+      const shareBtn = document.getElementById('share-btn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          const shareData = { title: 'Play GTA V Online', text: 'Play GTA V directly in your browser on onlinegames.stream!', url: window.location.href };
+          if (navigator.share) await navigator.share(shareData).catch(() => {});
+          else {
+            await navigator.clipboard.writeText(window.location.href);
+            alert('Link copied to clipboard!');
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>

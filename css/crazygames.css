@@ -1246,13 +1246,14 @@ body.rail-expanded .cg-main {
   text-transform: uppercase;
 }
 
-/* Virtual Gamepad */
+/* Virtual Gamepad & Mobile Fullscreen */
 .cg-gamepad-overlay {
   display: none;
   position: absolute;
   inset: 0;
   z-index: 10;
   pointer-events: none;
+  touch-action: none;
 }
 
 .cg-gamepad-overlay.is-active {
@@ -1266,6 +1267,7 @@ body.rail-expanded .cg-main {
   width: 126px;
   height: 126px;
   pointer-events: auto;
+  touch-action: none;
 }
 
 .cg-pad-btn {
@@ -1273,11 +1275,31 @@ body.rail-expanded .cg-main {
   height: 40px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(19, 20, 30, 0.72);
+  background: rgba(19, 20, 30, 0.78);
   color: #fff;
   font-weight: 900;
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: background 0.1s ease, transform 0.08s ease;
+}
+
+.cg-pad-btn.is-pressed,
+.cg-pad-btn:active {
+  background: var(--cg-violet);
+  transform: scale(0.94);
+}
+
+.cg-theater-frame-wrap.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  z-index: 5000 !important;
 }
 
 .cg-dpad .cg-pad-btn { position: absolute; }
@@ -1464,6 +1486,24 @@ body.rail-expanded .cg-main {
 
 @media screen and (max-width: 440px) {
   .cg-header-link-btn {
+    display: none;
+  }
+}
+
+@media screen and (max-height: 540px) and (orientation: landscape) {
+  .cg-theater-modal {
+    padding: 4px 8px;
+  }
+  .cg-theater-header {
+    margin-bottom: 4px;
+  }
+  .cg-theater-frame-wrap {
+    aspect-ratio: auto;
+    height: calc(100dvh - 50px);
+    max-height: none;
+  }
+  .cg-theater-bar,
+  .cg-theater-sidebar {
     display: none;
   }
 }

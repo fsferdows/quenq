@@ -259,7 +259,9 @@ Fullscreen</a>
         const modeBtn = document.getElementById('mode-toggle-btn');
         const currentModeDisplay = document.getElementById('current-mode-display');
 
-        let currentMode = localStorage.getItem('minecraft_pref_mode') || 'wasm';
+        const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const lowMem = ('deviceMemory' in navigator) && navigator.deviceMemory <= 4;
+        let currentMode = localStorage.getItem('minecraft_pref_mode') || ((isIOS || lowMem) ? 'js' : 'wasm');
 
         function loadGame() {
             appContainer.innerHTML = '';

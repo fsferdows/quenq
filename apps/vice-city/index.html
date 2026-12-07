@@ -152,10 +152,10 @@
 <div style="text-align: center; margin-bottom: 15px;"><div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">✦ onlinegames.stream — Preserving Classic Web Culture, Flash Games &amp; Retro Software ✦</div></div>
 <div class="app-container" data-native-touch="true" id="vc-player-box">
 <div class="mirror-bar">
-  <button type="button" class="mirror-btn active" id="vc-btn-orig" data-native="1" data-src="/apps/vice-city/app/">🎮 Original Vice City (Native Touch)</button>
-  <button type="button" class="mirror-btn" id="vc-btn-mobile" data-native="0" data-src="/api/proxy/?cg=free-rally-vice">⚡ Fast Mobile 3D Mirror (2s Load)</button>
+  <button type="button" class="mirror-btn active" id="vc-btn-orig" data-native="1" data-src="/apps/vice-city/app/">🎮 Original Vice City (Desktop / High-RAM)</button>
+  <button type="button" class="mirror-btn" id="vc-btn-mobile" data-native="1" data-src="/apps/mobile-engines/street-city?game=vc&coep=1">⚡ Mobile 60 FPS Touch (Phones &amp; iOS)</button>
 </div>
-<iframe allow="accelerometer; autoplay; camera; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; microphone; midi; picture-in-picture; clipboard-read; clipboard-write; web-share" allowfullscreen="true" id="app-iframe" referrerpolicy="strict-origin-when-cross-origin" src="/apps/vice-city/app/"></iframe>
+<iframe allow="accelerometer; autoplay; camera; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; microphone; midi; picture-in-picture; clipboard-read; clipboard-write; web-share" allowfullscreen="true" id="app-iframe" referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
 <div class="player-controls">
 <a class="action-btn" href="javascript:void(0)" onclick="document.getElementById('app-iframe').src='/apps/vice-city/app/';" id="reload-btn">
 <svg viewbox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
@@ -409,9 +409,11 @@ Fullscreen</a>
 (function() {
   const iframe = document.getElementById('app-iframe');
   const box = document.getElementById('vc-player-box') || document.querySelector('.app-container');
+  const btnOrig = document.getElementById('vc-btn-orig');
   const btnMob = document.getElementById('vc-btn-mobile');
+  const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
-  const lowMem = isTouch && navigator.deviceMemory && navigator.deviceMemory <= 4;
+  const preferMobile = isIOS || (isTouch && (('deviceMemory' in navigator && navigator.deviceMemory <= 4) || window.innerWidth <= 900));
 
   function setVcMirror(btn) {
     if (!btn || !iframe) return;
@@ -429,7 +431,8 @@ Fullscreen</a>
   document.querySelectorAll('.mirror-bar .mirror-btn[data-src]').forEach(btn => {
     btn.addEventListener('click', () => setVcMirror(btn));
   });
-  if (lowMem && btnMob) setVcMirror(btnMob);
+  if (preferMobile && btnMob) setVcMirror(btnMob);
+  else if (btnOrig) setVcMirror(btnOrig);
 })();
 </script></body>
 </html>

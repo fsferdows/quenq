@@ -1643,6 +1643,46 @@ html body #wrapper #main .app-container.is-pseudo-fullscreen #current-mode-displ
   -webkit-tap-highlight-color: transparent;
 }
 
+.mirror-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  justify-content: center;
+  background: #141923;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #2b3545;
+}
+.mirror-btn {
+  background: #202836;
+  color: #e4e9f2;
+  border: 1px solid #3c4a60;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  font-family: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mirror-btn:hover {
+  background: #2c374b;
+  border-color: #8bf526;
+  color: #fff;
+}
+.mirror-btn.active {
+  background: linear-gradient(135deg, #67e327 0%, #22c55e 100%);
+  color: #0b0e17;
+  border-color: transparent;
+  box-shadow: 0 2px 12px rgba(103, 227, 39, 0.35);
+}
+
 @media screen and (max-width: 980px) {
   html,
   body {
@@ -1754,6 +1794,8 @@ html body #wrapper #main .app-container.is-pseudo-fullscreen #current-mode-displ
     min-height: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
     background: none !important;
     overflow: visible !important;
   }
@@ -1786,17 +1828,18 @@ html body #wrapper #main .app-container.is-pseudo-fullscreen #current-mode-displ
   html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) .mirror-bar {
     display: flex !important;
     flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
     overflow-x: auto !important;
     gap: 4px !important;
-    padding: 4px !important;
-    margin-bottom: 4px !important;
+    padding: 3px !important;
+    margin-bottom: 3px !important;
     scrollbar-width: none;
   }
   html body #wrapper #main .mirror-btn {
     flex: 0 0 auto !important;
     white-space: nowrap !important;
-    padding: 4px 8px !important;
-    min-height: 26px !important;
+    padding: 3px 8px !important;
+    min-height: 24px !important;
     font-size: 10.5px !important;
   }
   html body #wrapper #main .turbo-banner,
@@ -1985,7 +2028,7 @@ html body #wrapper #main .app-container.is-pseudo-fullscreen {
   display: inline-flex !important;
 }
 
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 900px) and (min-height: 541px) {
   html body #wrapper #main .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) .mirror-bar {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

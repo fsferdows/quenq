@@ -70,8 +70,12 @@
         </div>
       </div>
 
-      <div class="app-container">
-        <iframe id="app-iframe" src="/api/proxy/?cg=time-shooter-3-swat" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="Max Payne Bullet Time 3D"></iframe>
+      <div class="app-container" data-native-touch="true">
+        <div class="mirror-bar">
+          <button type="button" class="mirror-btn" id="mp-btn-mobile" data-native="1" data-src="/apps/mobile-engines/tactical-ops?game=max-payne&coep=1">📱 Mobile 60 FPS Touch (Phones &amp; iOS)</button>
+          <button type="button" class="mirror-btn active" id="mp-btn-desk" data-native="0" data-src="/api/proxy/?cg=time-shooter-3-swat">🖥️ Desktop 3D Mirror</button>
+        </div>
+        <iframe id="app-iframe" src="about:blank" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="Max Payne Bullet Time 3D"></iframe>
         
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -142,5 +146,21 @@
   </div>
 
   <script src="/js/common.js"></script>
+  <script>
+    (function() {
+      const iframe = document.getElementById('app-iframe');
+      const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isMobile = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
+      function activate(btn) {
+        if (!btn || !iframe) return;
+        document.querySelectorAll('.mirror-bar .mirror-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (typeof window.__ogSyncTouchControls === 'function') window.__ogSyncTouchControls(btn.dataset.native === '1');
+        iframe.src = btn.dataset.src;
+      }
+      document.querySelectorAll('.mirror-bar .mirror-btn').forEach(b => b.addEventListener('click', () => activate(b)));
+      activate(document.getElementById(isMobile ? 'mp-btn-mobile' : 'mp-btn-desk'));
+    })();
+  </script>
 </body>
 </html>

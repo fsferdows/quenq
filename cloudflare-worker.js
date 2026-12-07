@@ -304,7 +304,7 @@ async function handleProxy(url) {
           } catch(_) {}
         })();
       </script>
-      <style>html, body { touch-action: manipulation; overscroll-behavior: none; } [class*="warning"], [class*="embedding-disallowed"], [class*="Exclusive"], [class*="not-supported"], [class*="mobile-warning"] { display: none !important; }</style>`;
+      <style>html, body { touch-action: manipulation; overscroll-behavior: none; } [class*="warning"], [class*="embedding-disallowed"], [class*="Exclusive"], [class*="not-supported"], [class*="mobile-warning"], [class*="MobileBar"], [class*="mobileBar"] { display: none !important; }</style>`;
       html = html.replace(/<head[^>]*>/i, (m) => `${m}${cgOverride}`);
     }
 
@@ -403,6 +403,17 @@ export default {
     if (res.status === 404 && url.pathname.startsWith('/arcade/')) {
       const spaRes = await env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
       res = request.method === 'HEAD' ? new Response(null, { status: spaRes.status, headers: spaRes.headers }) : spaRes;
+    }
+    if (url.pathname.startsWith('/apps/mobile-engines')) {
+      const h = new Headers(res.headers);
+      h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+      h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(request.method === 'HEAD' ? null : res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: h
+      });
     }
     if (needsIsolation(url)) {
       const h = new Headers(res.headers);

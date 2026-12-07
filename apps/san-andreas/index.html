@@ -221,7 +221,7 @@
     </div>
     <div class="mirror-bar">
       <button type="button" class="mirror-btn active" id="sa-btn-orig" data-native="1" data-src="/apps/san-andreas/app/">🎮 Original SA (Chrome / JSPI)</button>
-      <button type="button" class="mirror-btn" id="sa-btn-mobile" data-native="0" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie">⚡ Fast Mobile 3D (All Phones)</button>
+      <button type="button" class="mirror-btn" id="sa-btn-mobile" data-native="1" data-src="/apps/mobile-engines/street-city?game=sa&coep=1">⚡ Mobile 60 FPS Touch (All Phones &amp; iOS)</button>
       <a class="mirror-btn" href="/apps/san-andreas/app/" title="Launch Full-Memory Mode in Current Tab">⛶ Full-Memory Mode</a>
     </div>
     <iframe id="app-iframe" src="about:blank"
@@ -492,20 +492,18 @@ Fullscreen</a>
       const btnMob = document.getElementById('sa-btn-mobile');
       const badge = document.getElementById('sa-compat-badge');
       const statusText = document.getElementById('sa-status-text');
-      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
+      const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
       const isMobileRoute = location.pathname.startsWith('/apps/san-andreas-mobile');
       const hasJSPI = typeof WebAssembly !== 'undefined' && typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
       const hasSAB = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
-      const lowMem = isTouch && navigator.deviceMemory && navigator.deviceMemory <= 4;
+      const lowMem = isIOS || (isTouch && ('deviceMemory' in navigator) && navigator.deviceMemory <= 4);
 
       function switchSaMode(btn, userPicked) {
         if (!btn || !iframe) return;
         const isNative = btn.dataset.native === '1';
-        if (!isNative && !isMobileRoute) {
-          location.replace('/apps/san-andreas-mobile/');
-          return;
-        }
-        if (isNative && isMobileRoute) {
+        const isOrig = btn.id === 'sa-btn-orig';
+        if (isOrig && isMobileRoute) {
           location.href = '/apps/san-andreas/';
           return;
         }
@@ -527,10 +525,10 @@ Fullscreen</a>
         btn.addEventListener('click', () => switchSaMode(btn, true));
       });
 
-      if (isMobileRoute || !hasJSPI || !hasSAB || lowMem) {
-        if (badge) badge.textContent = '📱 Fast Mobile 3D Active';
+      if (isMobileRoute || isIOS || !hasJSPI || !hasSAB || lowMem) {
+        if (badge) badge.textContent = '📱 Mobile 60 FPS Touch Active';
         if (statusText) {
-          statusText.innerHTML = '<strong>⚡ Mobile Compatibility Active:</strong> Fast Mobile 3D loaded with touch controls (instant mobile load without 2 GB WASM requirement).';
+          statusText.innerHTML = '<strong>⚡ Mobile Compatibility Active:</strong> 60 FPS Grove Street Touch Edition loaded (instant mobile load without 2 GB WASM requirement).';
         }
         switchSaMode(btnMob, false);
       } else {

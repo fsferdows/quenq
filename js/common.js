@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const iframeEl = container.querySelector('iframe');
       function syncNativeTouchState(overrideNative) {
         const curSrc = (iframeEl && (iframeEl.getAttribute('src') || iframeEl.src)) || '';
-        const autoNative = /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator|doom)\//i.test(curSrc);
+        const autoNative = /\/apps\/(?:mobile-engines|gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator|doom)\//i.test(curSrc);
         const hasNative = (typeof overrideNative === 'boolean')
           ? overrideNative
           : (container.hasAttribute('data-native-touch') ? container.getAttribute('data-native-touch') === 'true' : autoNative);

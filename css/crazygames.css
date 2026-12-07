@@ -1408,6 +1408,10 @@ body.rail-expanded .cg-main {
   .cg-theater-body {
     flex-direction: column;
   }
+  .cg-theater-player-container {
+    width: 100%;
+    flex: 1 1 auto;
+  }
   .cg-theater-sidebar {
     width: 100%;
     max-height: none;
@@ -1540,6 +1544,10 @@ body.rail-expanded .cg-main {
 @media screen and (max-height: 540px) and (orientation: landscape) {
   .cg-theater-modal {
     padding: 4px 8px;
+  }
+  .cg-theater-player-container {
+    width: 100% !important;
+    flex: 1 1 auto !important;
   }
   .cg-theater-header {
     margin-bottom: 4px;

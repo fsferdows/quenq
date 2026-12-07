@@ -9,4 +9,4 @@ routes = [
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/api/proxy*", "/api/arcade*", "/apps/gta-5/*", "/apps/san-andreas/*", "/apps/project-igi/*"]
+run_worker_first = ["/api/proxy*", "/api/arcade*", "/apps/gta-5/*", "/apps/gta-5-mobile*", "/apps/san-andreas/*", "/apps/san-andreas-mobile*", "/apps/project-igi/*"]

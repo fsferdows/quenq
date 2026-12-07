@@ -29,7 +29,11 @@ const APP_MAP = {
   'minivmac': { target: 'https://static.quenq.com/apps/minivmac/MinivMac.htm', base: 'https://static.quenq.com/apps/minivmac/' }
 };
 
-function needsIsolation(pathname) {
+function needsIsolation(url) {
+  const pathname = url.pathname;
+  if (pathname.startsWith('/apps/gta-5-mobile') || pathname.startsWith('/apps/san-andreas-mobile')) {
+    return false;
+  }
   return (
     pathname.startsWith('/apps/gta-5') ||
     pathname.startsWith('/apps/san-andreas') ||
@@ -357,6 +361,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/cdn-cgi/rum') {
+      return new Response(null, { status: 204 });
+    }
+
     if (url.pathname === '/api/proxy' || url.pathname === '/api/proxy/') {
       return handleProxy(url);
     }
@@ -365,12 +373,38 @@ export default {
       return env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
     }
 
+    if (url.pathname.startsWith('/apps/gta-5-mobile')) {
+      const assetRes = await env.ASSETS.fetch(new URL('/apps/gta-5/index.html', url).toString());
+      const h = new Headers(assetRes.headers);
+      h.delete('Cross-Origin-Opener-Policy');
+      h.delete('Cross-Origin-Embedder-Policy');
+      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(request.method === 'HEAD' ? null : assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers: h
+      });
+    }
+
+    if (url.pathname.startsWith('/apps/san-andreas-mobile')) {
+      const assetRes = await env.ASSETS.fetch(new URL('/apps/san-andreas/index.html', url).toString());
+      const h = new Headers(assetRes.headers);
+      h.delete('Cross-Origin-Opener-Policy');
+      h.delete('Cross-Origin-Embedder-Policy');
+      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(request.method === 'HEAD' ? null : assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers: h
+      });
+    }
+
     let res = await env.ASSETS.fetch(request);
     if (res.status === 404 && url.pathname.startsWith('/arcade/')) {
       const spaRes = await env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
       res = request.method === 'HEAD' ? new Response(null, { status: spaRes.status, headers: spaRes.headers }) : spaRes;
     }
-    if (needsIsolation(url.pathname)) {
+    if (needsIsolation(url)) {
       const h = new Headers(res.headers);
       h.set('Cross-Origin-Opener-Policy', 'same-origin');
       h.set('Cross-Origin-Embedder-Policy', 'credentialless');

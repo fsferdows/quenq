@@ -43,17 +43,73 @@
     .app-container {
         width: 95% !important;
     }
+    .mirror-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      justify-content: center;
+      background: #141923;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #2b3545;
+    }
+    .mirror-btn {
+      background: #202836;
+      color: #e4e9f2;
+      border: 1px solid #3c4a60;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mirror-btn:hover { background: #2c374b; border-color: #67e327; color: #fff; }
+    .mirror-btn.active {
+      background: linear-gradient(135deg, #67e327 0%, #22c55e 100%);
+      color: #0b0e17;
+      border-color: transparent;
+    }
+    .sa-compat-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(90deg, #121c18 0%, #171c28 100%);
+      border: 1px solid rgba(103, 227, 39, 0.4);
+      border-radius: 8px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #eef3fb;
+    }
+    .sa-compat-banner strong { color: #8bf526; }
 
     #app-iframe {
         width: 100% !important;
-        aspect-ratio: 4 / 3 !important;
-        max-height: 90vh !important;
+        aspect-ratio: 16 / 9 !important;
+        max-height: 85vh !important;
         background-color: #171c20;
-        border-radius: 5px;
+        border-radius: 8px;
         overflow: hidden;
         margin: 0 auto;
         border: none;
         display: block;
+    }
+    .app-container:fullscreen .sa-compat-banner,
+    .app-container:-webkit-full-screen .sa-compat-banner,
+    .app-container.is-pseudo-fullscreen .sa-compat-banner {
+      display: none !important;
+    }
+    @media (max-width: 640px) {
+      .sa-compat-banner { font-size: 11px; padding: 5px 8px; margin-bottom: 4px; gap: 4px; }
     }
 </style>
 
@@ -158,8 +214,17 @@
     <div id="main">
       
 
-      <div class="app-container" data-native-touch="true">
-    <iframe id="app-iframe" src="/apps/san-andreas/app/"
+      <div class="app-container" data-native-touch="true" id="sa-player-box">
+    <div class="sa-compat-banner">
+      <span id="sa-status-text"><strong>⚡ Dual-Engine Ready:</strong> Original 2 GB WebAssembly or Fast Mobile 3D.</span>
+      <span id="sa-compat-badge">Checking JSPI &amp; Mobile RAM...</span>
+    </div>
+    <div class="mirror-bar">
+      <button type="button" class="mirror-btn active" id="sa-btn-orig" data-native="1" data-src="/apps/san-andreas/app/">🎮 Original SA (Chrome / JSPI)</button>
+      <button type="button" class="mirror-btn" id="sa-btn-mobile" data-native="0" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie">⚡ Fast Mobile 3D (All Phones)</button>
+      <a class="mirror-btn" href="/apps/san-andreas/app/" title="Launch Full-Memory Mode in Current Tab">⛶ Full-Memory Mode</a>
+    </div>
+    <iframe id="app-iframe" src="about:blank"
         allow="accelerometer; autoplay; bluetooth; camera; clipboard-read; clipboard-write; cross-origin-isolated; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; window-management; xr-spatial-tracking; keyboard-map"
         allowfullscreen="true"></iframe>
     <div class="player-controls">
@@ -419,6 +484,90 @@ Fullscreen</a>
 </script>
 
   <script src="/js/common.js"></script>
+  <script>
+    (function() {
+      const box = document.getElementById('sa-player-box') || document.querySelector('.app-container');
+      const iframe = document.getElementById('app-iframe');
+      const btnOrig = document.getElementById('sa-btn-orig');
+      const btnMob = document.getElementById('sa-btn-mobile');
+      const badge = document.getElementById('sa-compat-badge');
+      const statusText = document.getElementById('sa-status-text');
+      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
+      const isMobileRoute = location.pathname.startsWith('/apps/san-andreas-mobile');
+      const hasJSPI = typeof WebAssembly !== 'undefined' && typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
+      const hasSAB = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
+      const lowMem = isTouch && navigator.deviceMemory && navigator.deviceMemory <= 4;
+
+      function switchSaMode(btn, userPicked) {
+        if (!btn || !iframe) return;
+        const isNative = btn.dataset.native === '1';
+        if (!isNative && !isMobileRoute) {
+          location.replace('/apps/san-andreas-mobile/');
+          return;
+        }
+        if (isNative && isMobileRoute) {
+          location.href = '/apps/san-andreas/';
+          return;
+        }
+        document.querySelectorAll('.mirror-bar .mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (typeof window.__ogSyncTouchControls === 'function') {
+          window.__ogSyncTouchControls(isNative);
+        } else if (box) {
+          if (isNative) box.setAttribute('data-native-touch', 'true');
+          else box.removeAttribute('data-native-touch');
+        }
+        if (userPicked) iframe.dataset.userPicked = '1';
+        if (iframe.getAttribute('src') !== btn.dataset.src) {
+          iframe.src = btn.dataset.src;
+        }
+      }
+
+      document.querySelectorAll('.mirror-bar .mirror-btn[data-src]').forEach(btn => {
+        btn.addEventListener('click', () => switchSaMode(btn, true));
+      });
+
+      if (isMobileRoute || !hasJSPI || !hasSAB || lowMem) {
+        if (badge) badge.textContent = '📱 Fast Mobile 3D Active';
+        if (statusText) {
+          statusText.innerHTML = '<strong>⚡ Mobile Compatibility Active:</strong> Fast Mobile 3D loaded with touch controls (instant mobile load without 2 GB WASM requirement).';
+        }
+        switchSaMode(btnMob, false);
+      } else {
+        switchSaMode(btnOrig, false);
+        if (badge) badge.textContent = isTouch ? '📱 JSPI + Touch Supported' : '🖥️ Full Engine Ready';
+        if (isTouch) {
+          // Watch for worker GuestStop errors or loading stalls inside same-origin iframe on phones
+          let checks = 0;
+          const watchdog = setInterval(() => {
+            checks++;
+            if (!iframe || iframe.dataset.userPicked || !btnOrig.classList.contains('active')) {
+              clearInterval(watchdog);
+              return;
+            }
+            try {
+              const doc = iframe.contentDocument;
+              if (!doc) return;
+              const txt = (doc.body && doc.body.innerText) || '';
+              const pct = doc.getElementById('loading-percent')?.textContent?.trim();
+              if (/Browser Update Required|Game Stopped|Worker Error/i.test(txt)) {
+                clearInterval(watchdog);
+                if (badge) badge.textContent = '📱 Auto-Switched to Fast Mobile 3D';
+                switchSaMode(btnMob, false);
+                return;
+              }
+              if (checks >= 12 && (pct === '0%' || pct === '1%')) {
+                if (statusText) {
+                  statusText.innerHTML = '<strong>⏳ Still loading 78 MB?</strong> Tap <em>Fast Mobile 3D (All Phones)</em> above for an instant 2-second load.';
+                }
+              }
+            } catch (_) {}
+            if (checks >= 30) clearInterval(watchdog);
+          }, 1500);
+        }
+      }
+    })();
+  </script>
 </body>
 
 </html>

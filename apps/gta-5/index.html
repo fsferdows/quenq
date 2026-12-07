@@ -151,15 +151,16 @@
       gap: 6px;
     }
     @media (max-width: 900px) {
-      .mirror-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
-      .mirror-btn { justify-content: center; font-size: 11.5px; padding: 8px 8px; min-height: 38px; text-align: center; }
-      .mirror-btn.full-span { grid-column: 1 / -1; }
-      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 64dvh; min-height: 360px; }
+      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) .mirror-bar { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; padding: 4px !important; margin-bottom: 4px !important; }
+      .mirror-btn { justify-content: center; font-size: 10.5px; padding: 5px 6px; min-height: 28px; text-align: center; }
+      .mirror-btn.full-span { grid-column: span 1 !important; }
+      .turbo-banner { font-size: 11px; padding: 5px 8px; margin-bottom: 4px; gap: 4px; }
+      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 55dvh; min-height: 310px; }
     }
     @media (max-width: 560px) {
-      .mirror-bar { grid-template-columns: 1fr; }
-      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 60dvh; min-height: 320px; }
-      .turbo-banner { font-size: 11.5px; padding: 8px 10px; }
+      .turbo-desc-long { display: none; }
+      .gta5-top-ribbon { display: none; }
+      .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) #app-iframe { height: 54dvh; min-height: 300px; }
     }
   </style>
 </head>
@@ -194,7 +195,7 @@
     </div>
 
     <div id="main">
-      <div style="text-align: center; margin-bottom: 12px;">
+      <div class="gta5-top-ribbon" style="text-align: center; margin-bottom: 10px;">
         <div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
           ✦ onlinegames.stream — GTA V WebGPU Engine (Gzip-Streamed WASM &amp; Zero-Lag Performance Mode) ✦
         </div>
@@ -203,7 +204,7 @@
       <div class="app-container" id="gta5-player-box">
         <button type="button" class="pseudo-exit-btn" id="pseudo-exit-btn">&times; Exit Fullscreen</button>
         <div class="turbo-banner">
-          <span id="turbo-status-text"><strong>⚡ Zero-Lag Turbo Active:</strong> 100% same-origin hosted on onlinegames.stream (75% scale, shadow offload, FXAA, gzip WASM 18.9 MB).</span>
+          <span id="turbo-status-text"><strong>⚡ Zero-Lag Turbo Active:</strong> <span class="turbo-desc-long">100% same-origin hosted on onlinegames.stream (75% scale, shadow offload, FXAA, gzip WASM 18.9 MB).</span><span class="turbo-desc-short"></span></span>
           <span id="device-compat-badge">Checking WebGPU &amp; Touch support...</span>
         </div>
 
@@ -225,7 +226,7 @@
           </a>
         </div>
 
-        <iframe id="app-iframe" src="/apps/gta-5/app/launcher.html" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock; cross-origin-isolated" allowfullscreen="true" title="GTA V WebGPU Engine"></iframe>
+        <iframe id="app-iframe" src="about:blank" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock; cross-origin-isolated" allowfullscreen="true" title="GTA V WebGPU Engine"></iframe>
 
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -306,60 +307,128 @@
     (function() {
       const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
       const iframe = document.getElementById('app-iframe');
-      const box = document.getElementById('gta5-player-box');
+      const box = document.getElementById('gta5-player-box') || document.querySelector('.app-container');
       const badge = document.getElementById('device-compat-badge');
       const statusText = document.getElementById('turbo-status-text');
+      const urlParams = new URLSearchParams(location.search);
+      const launchParam = (urlParams.get('launch') || '').toLowerCase();
+      const isMobileRoute = location.pathname.startsWith('/apps/gta-5-mobile');
 
-      // Append touch & mobile low-memory tuning when user is on phone or tablet
-      const pBox = document.getElementById('gta5-player-box') || document.querySelector('.app-container');
-      if (pBox) pBox.setAttribute('data-native-touch', 'true');
+      function setModeTouch(isNativeTouchMode) {
+        if (typeof window.__ogSyncTouchControls === 'function') {
+          window.__ogSyncTouchControls(isNativeTouchMode);
+        } else if (box) {
+          if (isNativeTouchMode) box.setAttribute('data-native-touch', 'true');
+          else box.removeAttribute('data-native-touch');
+        }
+      }
+
+      if (box) setModeTouch(true);
       if (isTouch) {
         document.querySelectorAll('button.mirror-btn[data-mode="turbo"]').forEach(btn => {
           btn.dataset.src = btn.dataset.src
             .replace('fps=60', 'fps=30')
             .replace('scale=0.75', 'scale=0.5') + '&touch=1&bchalf=1';
         });
+        const launcherBtn = document.getElementById('btn-launcher');
+        if (launcherBtn && launcherBtn.dataset.src) {
+          launcherBtn.dataset.src = '/apps/gta-5/app/launcher.html?touch=1';
+        }
+      }
+
+      function activateMirror(btn, userTriggered) {
+        if (!btn) return;
+        const isFallback = btn.dataset.mode === 'fallback';
+        // Avoid COEP blocking cross-origin WebGL fallback frame: navigate to COEP-free /apps/gta-5-mobile/
+        if (isFallback && !isMobileRoute) {
+          location.replace('/apps/gta-5-mobile/');
+          return;
+        }
+        // WebGPU modes require COOP/COEP headers; navigate back to /apps/gta-5/ when switching from /apps/gta-5-mobile/
+        if (!isFallback && isMobileRoute) {
+          const targetLaunch = btn.id === 'btn-sandbox' ? 'sandbox' : btn.id === 'btn-story' ? 'story' : 'launcher';
+          location.href = '/apps/gta-5/?launch=' + targetLaunch;
+          return;
+        }
+        document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setModeTouch(!isFallback);
+        if (iframe && btn.dataset.src) {
+          if (userTriggered) iframe.dataset.userPicked = '1';
+          if (iframe.getAttribute('src') !== btn.dataset.src) {
+            iframe.src = btn.dataset.src;
+          }
+        }
       }
 
       document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          if (iframe) iframe.src = btn.dataset.src;
-        });
+        btn.addEventListener('click', () => activateMirror(btn, true));
       });
 
-      // Automatic WebGPU probe: run full WebGPU engine if available, else fall back smoothly to 3D WebGL so all devices play immediately!
-      (async function checkWebGPU() {
-        let gpuOk = false;
+      function supportsMemory64() {
         try {
-          if (navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+          const bytes = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 5, 4, 1, 7, 1, 1]);
+          if (!window.WebAssembly || !window.WebAssembly.validate(bytes)) return false;
+          new window.WebAssembly.Memory({ initial: 1n, maximum: 1n, shared: true, address: 'i64' });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Automatic capability probe: verify WebGPU + COOP/COEP SharedArrayBuffer + memory64.
+      // When loaded on COEP-free /apps/gta-5-mobile/, activate 3D WebGL fallback + virtual gamepad immediately.
+      // On WebGPU devices, phones launch directly into touch-tuned Turbo Sandbox instead of the desktop launcher.
+      (async function checkWebGPU() {
+        if (isMobileRoute) {
+          if (badge) badge.textContent = '📱 3D WebGL Mode Active';
+          if (statusText) {
+            statusText.innerHTML = '<strong>⚡ Instant Mobile Mode:</strong> Using fast 3D WebGL edition with touch controls (WebGPU + 64-bit WASM not required).';
+          }
+          activateMirror(document.getElementById('btn-fallback'), false);
+          return;
+        }
+
+        let gpuOk = false;
+        const hasIsolation = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
+        const hasMem64 = supportsMemory64();
+        try {
+          if (hasIsolation && hasMem64 && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
             const adapter = await Promise.race([
               navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
-              new Promise(r => setTimeout(() => r(null), 3000))
+              new Promise(r => setTimeout(() => r(null), 2500))
             ]);
             gpuOk = !!adapter;
           }
         } catch (_) {}
+
         if (gpuOk) {
-          if (badge) badge.textContent = isTouch ? '📱 WebGPU + Touch Controls Ready' : '🖥️ WebGPU Hardware Ready';
+          const targetId = launchParam === 'story' ? 'btn-story'
+            : launchParam === 'launcher' ? 'btn-launcher'
+            : (launchParam === 'sandbox' || isTouch) ? 'btn-sandbox' : 'btn-launcher';
+          const targetBtn = document.getElementById(targetId);
+          if (isTouch) {
+            if (badge) badge.textContent = '📱 Mobile WebGPU + Touch Ready';
+            if (statusText) {
+              statusText.innerHTML = '<strong>⚡ Mobile Turbo Sandbox:</strong> Touch controls active. Tap <em>3D WebGL Fallback</em> if your phone stalls.';
+            }
+          } else {
+            if (badge) badge.textContent = '🖥️ WebGPU Hardware Ready';
+          }
+          if (targetBtn && iframe && !iframe.dataset.userPicked) {
+            activateMirror(targetBtn, false);
+          }
         } else {
-          if (badge) badge.textContent = '📱 Compatibility Mode (3D WebGL Active)';
+          if (badge) badge.textContent = '📱 3D WebGL Mode Active';
           if (statusText) {
-            statusText.innerHTML = '<strong>⚡ Universal Device Mode:</strong> WebGPU is unavailable on this browser, so the 3D WebGL open-world edition loaded automatically (use Chrome/Edge for WebGPU Story/Sandbox).';
+            statusText.innerHTML = '<strong>⚡ Instant Mobile Mode:</strong> Switching to fast 3D WebGL edition...';
           }
           const fbBtn = document.getElementById('btn-fallback');
           if (fbBtn && iframe && !iframe.dataset.userPicked) {
-            document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
-            fbBtn.classList.add('active');
-            iframe.src = fbBtn.dataset.src;
+            activateMirror(fbBtn, false);
           }
         }
       })();
-
-      document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => {
-        b.addEventListener('click', () => { if (iframe) iframe.dataset.userPicked = '1'; });
-      });
 
       const shareBtn = document.getElementById('share-btn');
       if (shareBtn) {

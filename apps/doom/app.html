@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DOOM (1993) Phobos Web Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #08080a;
+      color: #f4f4f6;
+      font-family: 'Courier New', monospace;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    #canvas {
+      width: 100%;
+      flex: 1 1 0%;
+      min-height: 0;
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
+    }
+    /* Retro DOOM Status HUD */
+    #hud {
+      flex: 0 0 auto;
+      height: 50px;
+      background: linear-gradient(180deg, #3c3c44 0%, #232329 55%, #17171c 100%);
+      border-top: 2px solid #5c5c68;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      z-index: 5;
+    }
+    .hud-box {
+      background: #141418;
+      border: 1px solid #484852;
+      border-radius: 3px;
+      padding: 3px 6px;
+      text-align: center;
+    }
+    .hud-lbl { font-size: 9px; color: #9ea4b3; letter-spacing: 0.6px; display: block; }
+    .hud-val { font-size: 16px; font-weight: 900; color: #ff3b30; text-shadow: 0 1px 0 #000; }
+    .hud-val.ammo { color: #f59e0b; }
+    .hud-val.arm { color: #38bdf8; }
+    .hud-val.kills { color: #22c55e; }
+    .hud-face { font-size: 18px; line-height: 1; }
+    #topbar-btns {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 6px;
+      z-index: 12;
+    }
+    .top-pill {
+      background: rgba(15, 16, 22, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    /* Native Multi-Touch Controls */
+    #touch-ui {
+      display: none;
+      position: absolute;
+      inset: 0 0 50px 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    body.is-touch #touch-ui { display: block; }
+    #joy-zone {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(20, 22, 28, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      margin: -24px 0 0 -24px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.78);
+      border: 2px solid #fff;
+      pointer-events: none;
+    }
+    #look-zone {
+      position: absolute;
+      left: 40%;
+      right: 0;
+      top: 42px;
+      bottom: 0;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #touch-btns {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 58px);
+      gap: 10px;
+      pointer-events: auto;
+      z-index: 11;
+    }
+    .t-act {
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+    .t-fire { background: rgba(220, 38, 38, 0.85); grid-column: 2; width: 66px; height: 66px; }
+    .t-use { background: rgba(37, 99, 235, 0.82); align-self: end; }
+    .t-weap { background: rgba(217, 119, 6, 0.82); grid-column: 1 / -1; height: 34px; border-radius: 999px; }
+    /* Start / Death Overlay */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 6, 8, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    #overlay.hidden { display: none; }
+    #overlay h1 {
+      font-size: clamp(22px, 6vw, 44px);
+      color: #ef4444;
+      text-shadow: 0 4px 0 #450a0a;
+      margin-bottom: 6px;
+      letter-spacing: 1.5px;
+    }
+    #overlay p { font-size: 12px; color: #d4d4d8; max-width: 420px; line-height: 1.4; margin-bottom: 12px; }
+    #start-btn {
+      background: linear-gradient(180deg, #dc2626, #991b1b);
+      border: 2px solid #fca5a5;
+      color: #fff;
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 900;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    @media (max-height: 440px) {
+      #hud { height: 40px; }
+      .hud-val { font-size: 13px; }
+      #joy-zone { width: 96px; height: 96px; bottom: 8px; left: 10px; }
+      #joy-knob { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+      #touch-btns { bottom: 8px; right: 10px; gap: 6px; grid-template-columns: repeat(2, 50px); }
+      .t-fire { width: 56px; height: 56px; }
+      .t-use { height: 48px; }
+      #overlay { padding: 8px 12px; }
+      #overlay h1 { font-size: 20px; margin-bottom: 4px; }
+      #overlay p { font-size: 11px; line-height: 1.3; margin-bottom: 8px; }
+      #start-btn { padding: 7px 18px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="topbar-btns">
+      <button type="button" class="top-pill" id="btn-map">Map</button>
+      <button type="button" class="top-pill" id="btn-pad">Pad</button>
+      <button type="button" class="top-pill" id="btn-sfx">SFX: ON</button>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div id="touch-ui">
+      <div id="look-zone"></div>
+      <div id="joy-zone"><div id="joy-knob"></div></div>
+      <div id="touch-btns">
+        <button type="button" class="t-act t-weap" id="btn-weap">WEAPON ↻</button>
+        <button type="button" class="t-act t-use" id="btn-use">USE</button>
+        <button type="button" class="t-act t-fire" id="btn-fire">FIRE</button>
+      </div>
+    </div>
+    <div id="hud">
+      <div class="hud-box"><span class="hud-lbl">AMMO</span><span class="hud-val ammo" id="h-ammo">50</span></div>
+      <div class="hud-box"><span class="hud-lbl">HEALTH</span><span class="hud-val" id="h-hp">100%</span></div>
+      <div class="hud-box"><span class="hud-lbl" id="h-weap">SHOTGUN</span><span class="hud-face" id="h-face">😈</span></div>
+      <div class="hud-box"><span class="hud-lbl">ARMOR</span><span class="hud-val arm" id="h-arm">50%</span></div>
+      <div class="hud-box"><span class="hud-lbl">KILLS</span><span class="hud-val kills" id="h-kills">0/10</span></div>
+    </div>
+    <div id="overlay">
+      <h1 id="ov-title">DOOM: PHOBOS E1M1</h1>
+      <p id="ov-msg">Clear all demons in Phobos Hangar and reach the glowing Exit Portal!<br>Desktop: WASD move, Mouse/Arrows aim, Click/Ctrl Fire, E/Space Doors, 1-3 Weapons.<br>Mobile: Left stick move, Drag screen aim, FIRE &amp; USE buttons.</p>
+      <button type="button" id="start-btn">RIP AND TEAR ▶</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
+    if (isTouch) document.body.classList.add('is-touch');
+
+    const W_MAP = 16, H_MAP = 16;
+    // 1=tech wall, 2=brick, 3=nukage stone, 4=door, 9=exit portal
+    const BASE_MAP = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,1,0,0,0,0,2,0,0,0,9,1],
+      [1,0,0,0,0,4,0,0,0,0,4,0,0,0,0,1],
+      [1,0,2,2,0,1,0,0,3,0,2,2,0,2,0,1],
+      [1,0,2,0,0,1,0,0,0,0,0,0,0,2,0,1],
+      [1,0,0,0,0,1,1,4,1,1,2,0,2,2,0,1],
+      [1,1,4,1,1,1,0,0,0,1,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,3,0,1,0,3,0,3,0,1],
+      [1,0,0,0,0,0,0,0,0,4,0,0,0,0,0,1],
+      [1,0,2,0,2,1,0,3,0,1,0,0,0,0,0,1],
+      [1,0,2,0,2,1,1,1,1,1,2,2,4,2,2,1],
+      [1,0,0,0,0,4,0,0,0,0,0,0,0,0,0,1],
+      [1,0,3,3,0,1,0,0,0,0,0,3,0,3,0,1],
+      [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    let map, player, enemies, items, particles, showMap = false, sfxOn = true, running = false;
+    let ac = null;
+    const keys = {};
+    const WEAPONS = [
+      { name: 'PISTOL', dmg: 35, cd: 260, spread: 0.03, pellets: 1, cost: 1, col: '#facc15' },
+      { name: 'SHOTGUN', dmg: 22, cd: 580, spread: 0.14, pellets: 5, cost: 1, col: '#fb923c' },
+      { name: 'PLASMA', dmg: 45, cd: 130, spread: 0.04, pellets: 1, cost: 1, col: '#38bdf8' }
+    ];
+
+    function beep(freq, endF, dur, type = 'sawtooth', vol = 0.08) {
+      if (!sfxOn) return;
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30, endF), ac.currentTime + dur);
+        g.gain.setValueAtTime(vol, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function initGame() {
+      map = BASE_MAP.map(r => r.slice());
+      player = { x: 2.5, y: 13.5, a: -Math.PI / 2, hp: 100, arm: 50, ammo: 50, weap: 1, recoil: 0, flash: 0, hurt: 0, lastShot: 0, kills: 0, bob: 0 };
+      enemies = [
+        { x: 2.5, y: 9.5, hp: 70, maxHp: 70, kind: 'soldier', cd: 0, dead: false },
+        { x: 7.5, y: 7.5, hp: 90, maxHp: 90, kind: 'imp', cd: 0, dead: false },
+        { x: 3.5, y: 2.5, hp: 90, maxHp: 90, kind: 'imp', cd: 0, dead: false },
+        { x: 7.5, y: 2.5, hp: 70, maxHp: 70, kind: 'soldier', cd: 0, dead: false },
+        { x: 12.5, y: 4.5, hp: 110, maxHp: 110, kind: 'imp', cd: 0, dead: false },
+        { x: 11.5, y: 8.5, hp: 80, maxHp: 80, kind: 'soldier', cd: 0, dead: false },
+        { x: 13.5, y: 12.5, hp: 120, maxHp: 120, kind: 'imp', cd: 0, dead: false },
+        { x: 7.5, y: 12.5, hp: 80, maxHp: 80, kind: 'soldier', cd: 0, dead: false },
+        { x: 13.5, y: 1.5, hp: 160, maxHp: 160, kind: 'baron', cd: 0, dead: false },
+        { x: 11.5, y: 2.5, hp: 90, maxHp: 90, kind: 'imp', cd: 0, dead: false }
+      ];
+      items = [
+        { x: 1.5, y: 11.5, kind: 'ammo', taken: false },
+        { x: 4.5, y: 4.5, kind: 'hp', taken: false },
+        { x: 8.5, y: 6.5, kind: 'ammo', taken: false },
+        { x: 6.5, y: 3.5, kind: 'arm', taken: false },
+        { x: 12.5, y: 7.5, kind: 'hp', taken: false },
+        { x: 9.5, y: 13.5, kind: 'ammo', taken: false }
+      ];
+      particles = [];
+      updateHud();
+    }
+
+    function updateHud() {
+      document.getElementById('h-ammo').textContent = player.ammo;
+      document.getElementById('h-hp').textContent = Math.max(0, Math.round(player.hp)) + '%';
+      document.getElementById('h-arm').textContent = Math.max(0, Math.round(player.arm)) + '%';
+      document.getElementById('h-weap').textContent = WEAPONS[player.weap].name;
+      document.getElementById('h-kills').textContent = player.kills + '/' + enemies.length;
+      document.getElementById('h-face').textContent = player.hp > 60 ? '😎' : player.hp > 25 ? '😤' : '😵';
+    }
+
+    function resizeCanvas() {
+      const r = canvas.getBoundingClientRect();
+      const targetW = Math.max(240, Math.min(480, Math.round(r.width * 0.65)));
+      const targetH = Math.max(180, Math.min(360, Math.round(targetW * (r.height / Math.max(1, r.width)))));
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function useDoor() {
+      const tx = Math.floor(player.x + Math.cos(player.a) * 1.15);
+      const ty = Math.floor(player.y + Math.sin(player.a) * 1.15);
+      if (tx >= 0 && ty >= 0 && tx < W_MAP && ty < H_MAP) {
+        if (map[ty][tx] === 4) {
+          map[ty][tx] = 0;
+          beep(190, 90, 0.22, 'square', 0.08);
+        } else if (map[ty][tx] === 9) {
+          finishLevel(true);
+        }
+      }
+    }
+
+    function shoot() {
+      if (!running || player.hp <= 0) return;
+      const now = performance.now();
+      const w = WEAPONS[player.weap];
+      if (now - player.lastShot < w.cd || player.ammo <= 0) return;
+      player.lastShot = now;
+      player.ammo = Math.max(0, player.ammo - w.cost);
+      player.recoil = 18;
+      player.flash = 5;
+      beep(player.weap === 2 ? 780 : 180, 45, player.weap === 1 ? 0.22 : 0.12, 'sawtooth', 0.12);
+
+      for (let p = 0; p < w.pellets; p++) {
+        const ra = player.a + (Math.random() - 0.5) * w.spread;
+        let bestD = 12, hitEnemy = null;
+        // Ray against walls first
+        const dx = Math.cos(ra), dy = Math.sin(ra);
+        for (let t = 0.2; t < 12; t += 0.12) {
+          const rx = player.x + dx * t, ry = player.y + dy * t;
+          const cell = map[Math.floor(ry)]?.[Math.floor(rx)];
+          if (cell && cell > 0) { bestD = t; break; }
+        }
+        for (const en of enemies) {
+          if (en.dead) continue;
+          const ex = en.x - player.x, ey = en.y - player.y;
+          const dist = Math.hypot(ex, ey);
+          if (dist >= bestD) continue;
+          let ang = Math.atan2(ey, ex) - ra;
+          while (ang > Math.PI) ang -= Math.PI * 2;
+          while (ang < -Math.PI) ang += Math.PI * 2;
+          if (Math.abs(ang) < 0.28 / Math.max(0.5, dist)) {
+            bestD = dist;
+            hitEnemy = en;
+          }
+        }
+        if (hitEnemy) {
+          hitEnemy.hp -= w.dmg;
+          if (hitEnemy.hp <= 0 && !hitEnemy.dead) {
+            hitEnemy.dead = true;
+            player.kills++;
+            beep(110, 40, 0.25, 'triangle', 0.1);
+          }
+        }
+      }
+      updateHud();
+    }
+
+    function finishLevel(won) {
+      running = false;
+      try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+      const ov = document.getElementById('overlay');
+      document.getElementById('ov-title').textContent = won ? 'MISSION CLEARED!' : 'YOU DIED';
+      document.getElementById('ov-msg').textContent = won
+        ? `Phobos Hangar cleared with ${player.kills}/${enemies.length} kills!`
+        : `Overrun by demons (${player.kills}/${enemies.length} kills).`;
+      document.getElementById('start-btn').textContent = 'PLAY AGAIN ▶';
+      ov.classList.remove('hidden');
+    }
+
+    // Controls: Desktop keyboard + pointer lock + touch dual stick
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+      if (e.code === 'Space' || e.code === 'KeyE') useDoor();
+      if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyF') shoot();
+      if (e.code === 'Digit1') { player.weap = 0; updateHud(); }
+      if (e.code === 'Digit2') { player.weap = 1; updateHud(); }
+      if (e.code === 'Digit3') { player.weap = 2; updateHud(); }
+      if (e.code === 'KeyM') showMap = !showMap;
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    canvas.addEventListener('click', () => {
+      if (!running || isTouch) return;
+      if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
+      else shoot();
+    });
+    canvas.addEventListener('mousedown', e => { if (running && !isTouch && e.button === 0) shoot(); });
+    document.addEventListener('mousemove', e => {
+      if (document.pointerLockElement === canvas && running) player.a += e.movementX * 0.0028;
+    });
+
+    // Touch Joystick
+    const joyZone = document.getElementById('joy-zone');
+    const joyKnob = document.getElementById('joy-knob');
+    let joyVec = { x: 0, y: 0 }, joyId = null;
+    joyZone.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyId = t.identifier;
+      updateJoy(t);
+    }, { passive: false });
+    joyZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) if (t.identifier === joyId) updateJoy(t);
+    }, { passive: false });
+    const resetJoy = e => {
+      for (const t of e.changedTouches) if (t.identifier === joyId) {
+        joyId = null; joyVec = { x: 0, y: 0 };
+        joyKnob.style.transform = 'translate(0px,0px)';
+      }
+    };
+    joyZone.addEventListener('touchend', resetJoy);
+    joyZone.addEventListener('touchcancel', resetJoy);
+    function updateJoy(t) {
+      const r = joyZone.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const maxR = r.width * 0.36;
+      let dx = t.clientX - cx, dy = t.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
+      joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
+      joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+    }
+
+    // Touch Look Zone
+    const lookZone = document.getElementById('look-zone');
+    let lookId = null, lookLastX = 0;
+    lookZone.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      lookId = t.identifier; lookLastX = t.clientX;
+    }, { passive: false });
+    lookZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) if (t.identifier === lookId) {
+        player.a += (t.clientX - lookLastX) * 0.0065;
+        lookLastX = t.clientX;
+      }
+    }, { passive: false });
+    lookZone.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+    });
+
+    let fireHold = false;
+    const fireBtn = document.getElementById('btn-fire');
+    fireBtn.addEventListener('touchstart', e => { e.preventDefault(); fireHold = true; shoot(); }, { passive: false });
+    fireBtn.addEventListener('touchend', e => { e.preventDefault(); fireHold = false; });
+    fireBtn.addEventListener('touchcancel', () => { fireHold = false; });
+    fireBtn.addEventListener('mousedown', () => { fireHold = true; shoot(); });
+    fireBtn.addEventListener('mouseup', () => { fireHold = false; });
+
+    document.getElementById('btn-use').addEventListener('touchstart', e => { e.preventDefault(); useDoor(); }, { passive: false });
+    document.getElementById('btn-use').addEventListener('click', useDoor);
+    document.getElementById('btn-weap').addEventListener('touchstart', e => {
+      e.preventDefault(); player.weap = (player.weap + 1) % WEAPONS.length; updateHud();
+    }, { passive: false });
+    document.getElementById('btn-weap').addEventListener('click', () => {
+      player.weap = (player.weap + 1) % WEAPONS.length; updateHud();
+    });
+    document.getElementById('btn-map').addEventListener('click', () => { showMap = !showMap; });
+    document.getElementById('btn-pad').addEventListener('click', () => { document.body.classList.toggle('is-touch'); });
+    document.getElementById('btn-sfx').addEventListener('click', (e) => {
+      sfxOn = !sfxOn; e.target.textContent = 'SFX: ' + (sfxOn ? 'ON' : 'OFF');
+    });
+    document.getElementById('start-btn').addEventListener('click', () => {
+      initGame();
+      running = true;
+      document.getElementById('overlay').classList.add('hidden');
+      resizeCanvas();
+    });
+
+    function movePlayer(dx, dy) {
+      const pad = 0.26;
+      const nx = player.x + dx, ny = player.y + dy;
+      if (map[Math.floor(player.y)][Math.floor(nx + (dx > 0 ? pad : -pad))] === 0 || map[Math.floor(player.y)][Math.floor(nx)] === 9) {
+        if (map[Math.floor(player.y)][Math.floor(nx)] === 9) { finishLevel(true); return; }
+        player.x = nx;
+      }
+      if (map[Math.floor(ny + (dy > 0 ? pad : -pad))][Math.floor(player.x)] === 0 || map[Math.floor(ny)][Math.floor(player.x)] === 9) {
+        if (map[Math.floor(ny)][Math.floor(player.x)] === 9) { finishLevel(true); return; }
+        player.y = ny;
+      }
+    }
+
+    let lastTime = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (running) {
+        if (fireHold) shoot();
+        const turnSpd = 2.6 * dt, moveSpd = 3.6 * dt;
+        if (keys['ArrowLeft']) player.a -= turnSpd;
+        if (keys['ArrowRight']) player.a += turnSpd;
+
+        let fwd = 0, strafe = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+        if (keys['KeyA']) strafe -= 1;
+        if (keys['KeyD']) strafe += 1;
+        fwd -= joyVec.y;
+        strafe += joyVec.x;
+
+        if (fwd || strafe) {
+          const ca = Math.cos(player.a), sa = Math.sin(player.a);
+          const mx = (ca * fwd - sa * strafe) * moveSpd;
+          const my = (sa * fwd + ca * strafe) * moveSpd;
+          movePlayer(mx, my);
+          player.bob += dt * 11;
+        }
+        player.recoil = Math.max(0, player.recoil - dt * 95);
+        player.flash = Math.max(0, player.flash - dt * 60);
+        player.hurt = Math.max(0, player.hurt - dt * 2.5);
+
+        // Pickups
+        for (const it of items) {
+          if (it.taken) continue;
+          if (Math.hypot(it.x - player.x, it.y - player.y) < 0.65) {
+            it.taken = true;
+            if (it.kind === 'hp') player.hp = Math.min(100, player.hp + 25);
+            else if (it.kind === 'arm') player.arm = Math.min(100, player.arm + 25);
+            else player.ammo += 20;
+            beep(520, 880, 0.14, 'triangle', 0.08);
+            updateHud();
+          }
+        }
+
+        // Enemies AI
+        for (const en of enemies) {
+          if (en.dead) continue;
+          const dx = player.x - en.x, dy = player.y - en.y;
+          const d = Math.hypot(dx, dy);
+          en.cd = Math.max(0, en.cd - dt);
+          if (d < 8.5 && d > 0.8) {
+            const sp = (en.kind === 'imp' ? 1.5 : 1.15) * dt;
+            const nx = en.x + (dx / d) * sp, ny = en.y + (dy / d) * sp;
+            if (map[Math.floor(en.y)][Math.floor(nx)] === 0) en.x = nx;
+            if (map[Math.floor(ny)][Math.floor(en.x)] === 0) en.y = ny;
+          }
+          if (d < 5.5 && en.cd <= 0) {
+            en.cd = 1.4;
+            // Line-of-sight check
+            let blocked = false;
+            for (let t = 0.3; t < d; t += 0.25) {
+              if (map[Math.floor(en.y + (dy / d) * t)][Math.floor(en.x + (dx / d) * t)] > 0) { blocked = true; break; }
+            }
+            if (!blocked) {
+              const dmg = en.kind === 'baron' ? 12 : 6;
+              if (player.arm > 0) { const absorb = Math.min(player.arm, Math.ceil(dmg * 0.5)); player.arm -= absorb; player.hp -= (dmg - absorb); }
+              else player.hp -= dmg;
+              player.hurt = 0.7;
+              beep(95, 45, 0.16, 'square', 0.07);
+              updateHud();
+              if (player.hp <= 0) { finishLevel(false); break; }
+            }
+          }
+        }
+      }
+
+      // Render 3D Raycast View
+      const W = canvas.width, H = canvas.height, half = H >> 1;
+      const cg = ctx.createLinearGradient(0, 0, 0, half);
+      cg.addColorStop(0, '#18141c'); cg.addColorStop(1, '#2d2633');
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, W, half);
+      const fg = ctx.createLinearGradient(0, half, 0, H);
+      fg.addColorStop(0, '#2a2422'); fg.addColorStop(1, '#4a3f3a');
+      ctx.fillStyle = fg; ctx.fillRect(0, half, W, H - half);
+
+      const FOV = Math.PI / 3;
+      const zBuf = new Float32Array(W);
+      const WALL_COLS = {
+        1: [110, 122, 138],
+        2: [148, 72, 58],
+        3: [74, 134, 72],
+        4: [176, 136, 52],
+        9: [46, 224, 150]
+      };
+      for (let x = 0; x < W; x++) {
+        const ra = player.a - FOV / 2 + (x / W) * FOV;
+        const rdx = Math.cos(ra), rdy = Math.sin(ra);
+        let mapX = Math.floor(player.x), mapY = Math.floor(player.y);
+        const ddx = Math.abs(1 / (rdx || 1e-6)), ddy = Math.abs(1 / (rdy || 1e-6));
+        let sx, sy, sdx, sdy, side = 0, hit = 0;
+        if (rdx < 0) { sx = -1; sdx = (player.x - mapX) * ddx; } else { sx = 1; sdx = (mapX + 1 - player.x) * ddx; }
+        if (rdy < 0) { sy = -1; sdy = (player.y - mapY) * ddy; } else { sy = 1; sdy = (mapY + 1 - player.y) * ddy; }
+        for (let step = 0; step < 32; step++) {
+          if (sdx < sdy) { sdx += ddx; mapX += sx; side = 0; } else { sdy += ddy; mapY += sy; side = 1; }
+          if (mapY < 0 || mapY >= H_MAP || mapX < 0 || mapX >= W_MAP) { hit = 1; break; }
+          if (map[mapY][mapX] > 0) { hit = map[mapY][mapX]; break; }
+        }
+        const rawDist = side === 0 ? (sdx - ddx) : (sdy - ddy);
+        const perpDist = Math.max(0.15, rawDist * Math.cos(ra - player.a));
+        zBuf[x] = rawDist;
+        const wh = Math.min(H * 2, Math.floor(H / perpDist));
+        const base = WALL_COLS[hit] || WALL_COLS[1];
+        const shade = Math.max(0.22, (1 - Math.min(1, perpDist / 13)) * (side ? 0.76 : 1));
+        const stripe = ((side ? (player.x + rawDist * rdx) : (player.y + rawDist * rdy)) * 8) & 1 ? 0.92 : 1.04;
+        ctx.fillStyle = `rgb(${Math.min(255, base[0] * shade * stripe | 0)},${Math.min(255, base[1] * shade * stripe | 0)},${Math.min(255, base[2] * shade * stripe | 0)})`;
+        ctx.fillRect(x, (half - wh / 2) | 0, 1, wh);
+      }
+
+      // Sprites (Enemies + Items) sorted back-to-front
+      const sprites = [];
+      for (const it of items) if (!it.taken) sprites.push({ x: it.x, y: it.y, dist: Math.hypot(it.x - player.x, it.y - player.y), obj: it, type: 'item' });
+      for (const en of enemies) if (!en.dead) sprites.push({ x: en.x, y: en.y, dist: Math.hypot(en.x - player.x, en.y - player.y), obj: en, type: 'enemy' });
+      sprites.sort((a, b) => b.dist - a.dist);
+
+      for (const sp of sprites) {
+        let ang = Math.atan2(sp.y - player.y, sp.x - player.x) - player.a;
+        while (ang > Math.PI) ang -= Math.PI * 2;
+        while (ang < -Math.PI) ang += Math.PI * 2;
+        if (Math.abs(ang) > FOV * 0.7 || sp.dist < 0.25) continue;
+        const sx = (0.5 + ang / FOV) * W;
+        const size = Math.min(H * 1.4, H / sp.dist);
+        const left = (sx - size * 0.3) | 0, right = (sx + size * 0.3) | 0;
+        const midX = Math.max(0, Math.min(W - 1, sx | 0));
+        if (sp.dist > zBuf[midX] + 0.35) continue;
+
+        if (sp.type === 'item') {
+          const r = Math.max(6, size * 0.22);
+          ctx.fillStyle = sp.obj.kind === 'hp' ? '#22c55e' : sp.obj.kind === 'arm' ? '#38bdf8' : '#f59e0b';
+          ctx.fillRect(sx - r / 2, half + size * 0.22 - r / 2, r, r);
+        } else {
+          const en = sp.obj;
+          const bw = Math.max(8, right - left), bh = Math.max(12, size * 0.85);
+          const top = (half - bh * 0.45) | 0;
+          ctx.fillStyle = en.kind === 'baron' ? '#a855f7' : en.kind === 'imp' ? '#b91c1c' : '#6b7280';
+          ctx.fillRect(sx - bw * 0.42, top, bw * 0.84, bh);
+          ctx.fillStyle = '#fde047';
+          const eye = Math.max(2, bw * 0.14);
+          ctx.fillRect(sx - bw * 0.22, top + bh * 0.16, eye, eye);
+          ctx.fillRect(sx + bw * 0.08, top + bh * 0.16, eye, eye);
+          // HP bar above wounded enemy
+          if (en.hp < en.maxHp) {
+            ctx.fillStyle = '#111'; ctx.fillRect(sx - bw * 0.4, top - 6, bw * 0.8, 4);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - bw * 0.4, top - 6, (bw * 0.8) * (en.hp / en.maxHp), 4);
+          }
+        }
+      }
+
+      // Weapon Viewmodel
+      const bobX = Math.sin(player.bob) * 6, bobY = Math.abs(Math.cos(player.bob)) * 6 + player.recoil;
+      const wx = W / 2 + bobX, wy = H - 56 + bobY;
+      if (player.flash > 0) {
+        ctx.fillStyle = WEAPONS[player.weap].col;
+        ctx.beginPath(); ctx.arc(wx, wy - 10, 14, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#3f3f46';
+      ctx.fillRect(wx - 16, wy - 4, 32, 60);
+      ctx.fillStyle = '#71717a';
+      ctx.fillRect(wx - 9, wy - 14, 18, 22);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(W / 2 - 4, half - 1, 8, 2);
+      ctx.fillRect(W / 2 - 1, half - 4, 2, 8);
+
+      if (player.hurt > 0) {
+        ctx.fillStyle = `rgba(220,38,38,${player.hurt * 0.35})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (showMap) {
+        const s = 6;
+        ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(8, 8, W_MAP * s + 4, H_MAP * s + 4);
+        for (let y = 0; y < H_MAP; y++) for (let x = 0; x < W_MAP; x++) {
+          const c = map[y][x];
+          if (c) {
+            ctx.fillStyle = c === 9 ? '#22c55e' : c === 4 ? '#f59e0b' : '#94a3b8';
+            ctx.fillRect(10 + x * s, 10 + y * s, s - 1, s - 1);
+          }
+        }
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(10 + player.x * s - 2, 10 + player.y * s - 2, 4, 4);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    initGame();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

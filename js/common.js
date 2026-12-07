@@ -257,16 +257,41 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       const iframeEl = container.querySelector('iframe');
-      const iframeSrc = (iframeEl && (iframeEl.getAttribute('src') || iframeEl.src)) || '';
-      const hasNativeTouch = container.hasAttribute('data-native-touch') || /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator)\//i.test(iframeSrc);
-      if (hasNativeTouch) {
-        container.setAttribute('data-native-touch', 'true');
-        ctrlBtn.style.display = 'none';
+      function syncNativeTouchState(overrideNative) {
+        const curSrc = (iframeEl && (iframeEl.getAttribute('src') || iframeEl.src)) || '';
+        const autoNative = /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator|doom)\//i.test(curSrc);
+        const hasNative = (typeof overrideNative === 'boolean')
+          ? overrideNative
+          : (container.hasAttribute('data-native-touch') ? container.getAttribute('data-native-touch') === 'true' : autoNative);
+        if (hasNative) {
+          container.setAttribute('data-native-touch', 'true');
+          ctrlBtn.style.display = 'none';
+          vpad.classList.remove('is-visible');
+          ctrlBtn.classList.remove('active');
+        } else {
+          container.removeAttribute('data-native-touch');
+          ctrlBtn.style.display = '';
+          if (isTouchDevice && window.innerWidth < 1024) {
+            vpad.classList.add('is-visible');
+            ctrlBtn.classList.add('active');
+          }
+        }
       }
-      // Auto-show gamepad on mobile and touch tablets unless game provides native touch controls
-      if (!hasNativeTouch && isTouchDevice && window.innerWidth < 1024) {
-        vpad.classList.add('is-visible');
-        ctrlBtn.classList.add('active');
+      window.__ogSyncTouchControls = syncNativeTouchState;
+      syncNativeTouchState();
+
+      if (window.MutationObserver) {
+        new MutationObserver(() => {
+          const isNative = container.getAttribute('data-native-touch') === 'true';
+          ctrlBtn.style.display = isNative ? 'none' : '';
+          if (isNative) {
+            vpad.classList.remove('is-visible');
+            ctrlBtn.classList.remove('active');
+          } else if (isTouchDevice && window.innerWidth < 1024) {
+            vpad.classList.add('is-visible');
+            ctrlBtn.classList.add('active');
+          }
+        }).observe(container, { attributes: true, attributeFilter: ['data-native-touch'] });
       }
     }
 

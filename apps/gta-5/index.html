@@ -218,7 +218,7 @@
         </div>
 
         <div class="mirror-bar">
-          <button class="mirror-btn full-span active" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics &amp; Touch Setup">
+          <button class="mirror-btn active" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics &amp; Touch Setup">
             🚀 Full Launcher (Story &amp; Sandbox)
           </button>
           <button class="mirror-btn" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
@@ -227,10 +227,7 @@
           <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
             📖 Instant Play: Turbo Story
           </button>
-          <button class="mirror-btn" id="btn-fallback" data-mode="fallback" data-src="/apps/mobile-engines/street-city?game=gta5&coep=1" title="60 FPS Open-World Mobile Touch Edition for iPhone, iPad, Android, and all browsers">
-            📱 Mobile 60 FPS Touch (All Phones &amp; iOS)
-          </button>
-          <a class="mirror-btn" href="/apps/gta-5/app/launcher.html" title="Play Full-Page View on onlinegames.stream">
+          <a class="mirror-btn" id="btn-fullpage" href="/apps/gta-5/app/launcher.html" title="Play Full-Page View on onlinegames.stream">
             ⛶ Full-Page View
           </a>
         </div>
@@ -314,15 +311,23 @@
   <script src="/js/common.js"></script>
   <script>
     (function() {
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+        return;
+      }
+      if (!window.crossOriginIsolated && window.top !== window.self) {
+        try { window.top.location.replace(location.href); } catch (_) { window.open(location.href, '_top'); }
+        return;
+      }
       const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
       const iframe = document.getElementById('app-iframe');
       const box = document.getElementById('gta5-player-box') || document.querySelector('.app-container');
       const badge = document.getElementById('device-compat-badge');
       const statusText = document.getElementById('turbo-status-text');
+      const fullPageLink = document.getElementById('btn-fullpage');
       const urlParams = new URLSearchParams(location.search);
       const launchParam = (urlParams.get('launch') || '').toLowerCase();
-      const isMobileRoute = location.pathname.startsWith('/apps/gta-5-mobile');
 
       function setModeTouch(isNativeTouchMode) {
         if (typeof window.__ogSyncTouchControls === 'function') {
@@ -344,17 +349,14 @@
         if (launcherBtn && launcherBtn.dataset.src) {
           launcherBtn.dataset.src = '/apps/gta-5/app/launcher.html?touch=1';
         }
+        const sandboxBtn = document.getElementById('btn-sandbox');
+        if (fullPageLink && sandboxBtn?.dataset?.src) {
+          fullPageLink.href = sandboxBtn.dataset.src;
+        }
       }
 
       function activateMirror(btn, userTriggered) {
         if (!btn) return;
-        const isFallback = btn.dataset.mode === 'fallback';
-        // WebGPU modes require COOP/COEP headers; navigate back to /apps/gta-5/ when switching from COEP-free /apps/gta-5-mobile/
-        if (!isFallback && isMobileRoute) {
-          const targetLaunch = btn.id === 'btn-sandbox' ? 'sandbox' : btn.id === 'btn-story' ? 'story' : 'launcher';
-          location.href = '/apps/gta-5/?launch=' + targetLaunch;
-          return;
-        }
         document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         setModeTouch(true);
@@ -363,6 +365,7 @@
           if (iframe.getAttribute('src') !== btn.dataset.src) {
             iframe.src = btn.dataset.src;
           }
+          if (fullPageLink) fullPageLink.href = btn.dataset.src;
         }
       }
 
@@ -381,19 +384,8 @@
         }
       }
 
-      // Automatic capability probe: verify WebGPU + COOP/COEP SharedArrayBuffer + memory64.
-      // When loaded on COEP-free /apps/gta-5-mobile/, activate 3D WebGL fallback + virtual gamepad immediately.
-      // On WebGPU devices, phones launch directly into touch-tuned Turbo Sandbox instead of the desktop launcher.
+      // Automatic capability probe: verify crossOriginIsolated + WebGPU + memory64 and launch real GTA V.
       (async function checkWebGPU() {
-        if (isMobileRoute || isIOS) {
-          if (badge) badge.textContent = '📱 Mobile 60 FPS Touch Active';
-          if (statusText) {
-            statusText.innerHTML = '<strong>⚡ Instant Mobile Mode:</strong> 60 FPS Open-World Los Santos Touch Engine active.';
-          }
-          activateMirror(document.getElementById('btn-fallback'), false);
-          return;
-        }
-
         let gpuOk = false;
         const hasIsolation = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
         const hasMem64 = supportsMemory64();
@@ -407,31 +399,34 @@
           }
         } catch (_) {}
 
-        if (gpuOk) {
-          const targetId = launchParam === 'story' ? 'btn-story'
-            : launchParam === 'launcher' ? 'btn-launcher'
-            : (launchParam === 'sandbox' || isTouch) ? 'btn-sandbox' : 'btn-launcher';
-          const targetBtn = document.getElementById(targetId);
+        const targetId = launchParam === 'story' ? 'btn-story'
+          : launchParam === 'launcher' ? 'btn-launcher'
+          : (launchParam === 'sandbox' || isTouch) ? 'btn-sandbox' : 'btn-launcher';
+        const targetBtn = document.getElementById(targetId);
+
+        if (!hasIsolation) {
+          if (badge) badge.textContent = '⚠️ Isolation Required';
+          if (statusText) {
+            statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Open <a href="' + (fullPageLink?.href || '/apps/gta-5/app/launcher.html') + '" style="color:#8bf526">Full-Page View</a> over HTTPS in Chrome/Edge/Safari.';
+          }
+        } else if (gpuOk) {
           if (isTouch) {
             if (badge) badge.textContent = '📱 Mobile WebGPU + Touch Ready';
             if (statusText) {
-              statusText.innerHTML = '<strong>⚡ Mobile Turbo Sandbox:</strong> Touch controls active. Tap <em>Mobile 60 FPS Touch</em> if your phone stalls.';
+              statusText.innerHTML = '<strong>⚡ Mobile Turbo Sandbox:</strong> Touch controls active. Tap <em>Full-Page View</em> for maximum phone performance.';
             }
           } else {
             if (badge) badge.textContent = '🖥️ WebGPU Hardware Ready';
           }
-          if (targetBtn && iframe && !iframe.dataset.userPicked) {
-            activateMirror(targetBtn, false);
-          }
         } else {
-          if (badge) badge.textContent = '📱 Mobile 60 FPS Touch Active';
+          if (badge) badge.textContent = hasMem64 ? '⚠️ WebGPU Disabled' : '📱 Needs Chrome/Edge WebGPU';
           if (statusText) {
-            statusText.innerHTML = '<strong>⚡ Instant Mobile Mode:</strong> 60 FPS Open-World Los Santos Touch Engine active (no WebGPU required).';
+            statusText.innerHTML = '<strong>⚡ Compatibility Info:</strong> Full GTA V requires WebGPU &amp; Shared 64-bit WASM (use Chrome on Android/PC with graphics acceleration enabled).';
           }
-          const fbBtn = document.getElementById('btn-fallback');
-          if (fbBtn && iframe && !iframe.dataset.userPicked) {
-            activateMirror(fbBtn, false);
-          }
+        }
+
+        if (targetBtn && iframe && !iframe.dataset.userPicked) {
+          activateMirror(targetBtn, false);
         }
       })();
 

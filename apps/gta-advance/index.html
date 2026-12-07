@@ -69,12 +69,8 @@
         </div>
       </div>
 
-      <div class="app-container" data-native-touch="true">
-        <div class="mirror-bar">
-          <button type="button" class="mirror-btn" id="adv-btn-mobile" data-native="1" data-src="/apps/mobile-engines/street-city?game=gta-adv&coep=1">📱 Mobile 60 FPS Touch (Phones &amp; iOS)</button>
-          <button type="button" class="mirror-btn active" id="adv-btn-desk" data-native="0" data-src="/api/proxy/?cg=gangsters">🖥️ Desktop 3D Mirror</button>
-        </div>
-        <iframe id="gta-adv-frame" src="about:blank" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="GTA Advance Retro Player"></iframe>
+      <div class="app-container">
+        <iframe id="gta-adv-frame" src="/api/proxy/?cg=gangsters" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="GTA Advance Retro Player"></iframe>
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
             <svg viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"/></svg>
@@ -132,21 +128,5 @@
   </div>
 
   <script src="/js/common.js"></script>
-  <script>
-    (function() {
-      const iframe = document.getElementById('gta-adv-frame');
-      const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isMobile = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
-      function activate(btn) {
-        if (!btn || !iframe) return;
-        document.querySelectorAll('.mirror-bar .mirror-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        if (typeof window.__ogSyncTouchControls === 'function') window.__ogSyncTouchControls(btn.dataset.native === '1');
-        iframe.src = btn.dataset.src;
-      }
-      document.querySelectorAll('.mirror-bar .mirror-btn').forEach(b => b.addEventListener('click', () => activate(b)));
-      activate(document.getElementById(isMobile ? 'adv-btn-mobile' : 'adv-btn-desk'));
-    })();
-  </script>
 </body>
 </html>

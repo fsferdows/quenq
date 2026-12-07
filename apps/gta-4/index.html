@@ -125,24 +125,21 @@
         </div>
       </div>
 
-      <div class="app-container" data-native-touch="true">
+      <div class="app-container">
         <!-- Multi-Mirror Server Switcher -->
         <div class="mirror-bar">
-          <button class="mirror-btn" id="gta4-btn-mobile" data-native="1" data-src="/apps/mobile-engines/street-city?game=gta4&coep=1" title="60 FPS Liberty City Mobile Touch Engine">
-            📱 Mobile 60 FPS Touch (Phones &amp; Tablets)
+          <button class="mirror-btn active" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Liberty City 3D Mafia Simulator">
+            ⚡ Mirror 1: Liberty City Mafia Wars 3D
           </button>
-          <button class="mirror-btn active" id="gta4-btn-desk" data-native="0" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Liberty City 3D Mafia Simulator">
-            ⚡ Desktop Mirror 1: Liberty City 3D
+          <button class="mirror-btn" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie" title="Niko's Revenge Open World 3D">
+            🏙️ Mirror 2: Liberty City Open World 3D
           </button>
-          <button class="mirror-btn" data-native="0" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie" title="Niko's Revenge Open World 3D">
-            🏙️ Desktop Mirror 2: Open World 3D
-          </button>
-          <button class="mirror-btn" data-native="0" data-src="/api/proxy/?cg=free-rally-vice" title="Liberty City Stunt Arena 3D">
-            🏎️ Desktop Mirror 3: Stunt Arena
+          <button class="mirror-btn" data-src="/api/proxy/?cg=free-rally-vice" title="Liberty City Stunt Arena 3D">
+            🏎️ Mirror 3: Liberty City Stunt Arena
           </button>
         </div>
 
-        <iframe id="app-iframe" src="about:blank" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="GTA IV Online Web Edition"></iframe>
+        <iframe id="app-iframe" src="/api/proxy/?cg=gangster-contract-mafia-wars" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="GTA IV Online Web Edition"></iframe>
         
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -234,23 +231,14 @@
 
   <script src="/js/common.js"></script>
   <script>
-    (function() {
-      const iframe = document.getElementById('app-iframe');
-      const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isMobile = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
-      function activate(btn) {
-        if (!btn || !iframe) return;
+    document.querySelectorAll('.mirror-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
         document.querySelectorAll('.mirror-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const isNative = btn.dataset.native === '1';
-        if (typeof window.__ogSyncTouchControls === 'function') window.__ogSyncTouchControls(isNative);
+        const iframe = document.getElementById('app-iframe');
         iframe.src = btn.dataset.src;
-      }
-      document.querySelectorAll('.mirror-btn').forEach(btn => {
-        btn.addEventListener('click', () => activate(btn));
       });
-      activate(document.getElementById(isMobile ? 'gta4-btn-mobile' : 'gta4-btn-desk'));
-    })();
+    });
 
     const shareBtn = document.getElementById('share-btn');
     if (shareBtn) {

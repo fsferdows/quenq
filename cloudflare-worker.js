@@ -31,9 +31,6 @@ const APP_MAP = {
 
 function needsIsolation(url) {
   const pathname = url.pathname;
-  if (pathname.startsWith('/apps/gta-5-mobile') || pathname.startsWith('/apps/san-andreas-mobile')) {
-    return false;
-  }
   return (
     pathname.startsWith('/apps/gta-5') ||
     pathname.startsWith('/apps/san-andreas') ||
@@ -361,6 +358,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.protocol === 'http:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+      return Response.redirect(`https://${url.host}${url.pathname}${url.search}`, 301);
+    }
+
     if (url.pathname === '/cdn-cgi/rum') {
       return new Response(null, { status: 204 });
     }
@@ -374,29 +375,11 @@ export default {
     }
 
     if (url.pathname.startsWith('/apps/gta-5-mobile')) {
-      const assetRes = await env.ASSETS.fetch(new URL('/apps/gta-5/index.html', url).toString());
-      const h = new Headers(assetRes.headers);
-      h.delete('Cross-Origin-Opener-Policy');
-      h.delete('Cross-Origin-Embedder-Policy');
-      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      return new Response(request.method === 'HEAD' ? null : assetRes.body, {
-        status: assetRes.status,
-        statusText: assetRes.statusText,
-        headers: h
-      });
+      return Response.redirect(new URL('/apps/gta-5/' + url.search, url).href, 302);
     }
 
     if (url.pathname.startsWith('/apps/san-andreas-mobile')) {
-      const assetRes = await env.ASSETS.fetch(new URL('/apps/san-andreas/index.html', url).toString());
-      const h = new Headers(assetRes.headers);
-      h.delete('Cross-Origin-Opener-Policy');
-      h.delete('Cross-Origin-Embedder-Policy');
-      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      return new Response(request.method === 'HEAD' ? null : assetRes.body, {
-        status: assetRes.status,
-        statusText: assetRes.statusText,
-        headers: h
-      });
+      return Response.redirect(new URL('/apps/san-andreas/' + url.search, url).href, 302);
     }
 
     let res = await env.ASSETS.fetch(request);
@@ -404,22 +387,14 @@ export default {
       const spaRes = await env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
       res = request.method === 'HEAD' ? new Response(null, { status: spaRes.status, headers: spaRes.headers }) : spaRes;
     }
-    if (url.pathname.startsWith('/apps/mobile-engines')) {
-      const h = new Headers(res.headers);
-      h.set('Cross-Origin-Embedder-Policy', 'credentialless');
-      h.set('Cross-Origin-Resource-Policy', 'cross-origin');
-      h.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      return new Response(request.method === 'HEAD' ? null : res.body, {
-        status: res.status,
-        statusText: res.statusText,
-        headers: h
-      });
-    }
     if (needsIsolation(url)) {
+      const ua = request.headers.get('user-agent') || '';
+      const isWebKit = /iP(hone|ad|od)/i.test(ua) || (/AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg)\//i.test(ua));
       const h = new Headers(res.headers);
       h.set('Cross-Origin-Opener-Policy', 'same-origin');
-      h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+      h.set('Cross-Origin-Embedder-Policy', isWebKit ? 'require-corp' : 'credentialless');
       h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+      h.append('Vary', 'User-Agent');
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
     }
     return res;

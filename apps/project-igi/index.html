@@ -189,11 +189,7 @@
 <div id="main">
 <div style="text-align: center; margin-bottom: 15px;"><div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">✦ onlinegames.stream — Preserving Classic Web Culture, Flash Games &amp; Retro Software ✦</div></div>
 <div class="app-container" data-native-touch="true">
-<div class="mirror-bar">
-  <button type="button" class="mirror-btn active" id="igi-btn-orig" data-native="1" data-src="/apps/project-igi/app/">🎮 Original 2000 I.G.I. (264 MB / PC &amp; Wi-Fi)</button>
-  <button type="button" class="mirror-btn" id="igi-btn-mobile" data-native="1" data-src="/apps/mobile-engines/tactical-ops?game=project-igi&coep=1">⚡ Mobile 60 FPS Touch (Phones &amp; iOS)</button>
-</div>
-<iframe allow="accelerometer; autoplay; bluetooth; camera; clipboard-read; clipboard-write; cross-origin-isolated; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; window-management; xr-spatial-tracking; keyboard-map" allowfullscreen="true" id="app-iframe" src="about:blank" title="Project I.G.I. Full Game"></iframe>
+<iframe allow="accelerometer; autoplay; bluetooth; camera; clipboard-read; clipboard-write; cross-origin-isolated; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; window-management; xr-spatial-tracking; keyboard-map" allowfullscreen="true" id="app-iframe" src="/apps/project-igi/app/" title="Project I.G.I. Full Game"></iframe>
 <div class="player-controls">
 <a class="action-btn" href="#" id="share-btn">
 <svg viewbox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"></path></svg>
@@ -479,23 +475,6 @@ Fullscreen</a>
         const j = Math.floor(Math.random() * (i + 1));
         [availableApps[i], availableApps[j]] = [availableApps[j], availableApps[i]];
     }
-    const iframe = document.getElementById('app-iframe');
-    const btnOrig = document.getElementById('igi-btn-orig');
-    const btnMob = document.getElementById('igi-btn-mobile');
-    const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
-    const preferMob = isIOS || (isTouch && (!window.crossOriginIsolated || (('deviceMemory' in navigator) && navigator.deviceMemory <= 4) || window.innerWidth <= 960));
-    function setIgiMode(btn) {
-      if (!btn || !iframe) return;
-      document.querySelectorAll('.mirror-bar .mirror-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (typeof window.__ogSyncTouchControls === 'function') window.__ogSyncTouchControls(true);
-      if (iframe.getAttribute('src') !== btn.dataset.src) iframe.src = btn.dataset.src;
-    }
-    if (btnOrig) btnOrig.addEventListener('click', () => setIgiMode(btnOrig));
-    if (btnMob) btnMob.addEventListener('click', () => setIgiMode(btnMob));
-    setIgiMode(preferMob ? btnMob : btnOrig);
-
     const listContainer = document.getElementById('dynamic-apps-list');
     if (listContainer) {
         listContainer.innerHTML = availableApps.slice(0, 5).map(app => `<li><a href="${app.url}">${app.name}</a></li>`).join('');

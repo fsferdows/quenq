@@ -207,35 +207,8 @@ function updatePinnedBadge() {
   if (el) el.textContent = String(pinnedIds.length);
 }
 
-const isArcadeTouchDevice = /iP(hone|ad|od)|Android|Mobile|Tablet/i.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
-  (('ontouchstart' in window) && window.innerWidth <= 1024);
-
-const MOBILE_FAST_MAP = {
-  'gta-5': '/apps/mobile-engines/street-city?game=gta5&coep=1',
-  'gta-v': '/apps/mobile-engines/street-city?game=gta5&coep=1',
-  'san-andreas': '/apps/mobile-engines/street-city?game=sa&coep=1',
-  'gta-san-andreas': '/apps/mobile-engines/street-city?game=sa-street&coep=1',
-  'gta-4': '/apps/mobile-engines/street-city?game=gta4&coep=1',
-  'gta-3': '/apps/mobile-engines/street-city?game=gta3&coep=1',
-  'gta-iii': '/apps/mobile-engines/street-city?game=gta3&coep=1',
-  'vice-city': '/apps/mobile-engines/street-city?game=vc&coep=1',
-  'gta-vice-city': '/apps/mobile-engines/street-city?game=vc&coep=1',
-  'gta-advance': '/apps/mobile-engines/street-city?game=gta-adv&coep=1',
-  'gta-1': '/apps/gta-1/',
-  'gta-2': '/apps/gta-2/',
-  'bully': '/apps/mobile-engines/street-city?game=bully&coep=1',
-  'project-igi': '/apps/mobile-engines/tactical-ops?game=project-igi&coep=1',
-  'red-dead': '/apps/mobile-engines/tactical-ops?game=red-dead&coep=1',
-  'max-payne': '/apps/mobile-engines/tactical-ops?game=max-payne&coep=1',
-  'midnight-club': '/apps/mobile-engines/street-racer?game=midnight-club&coep=1',
-  'madalin-stunt-cars-2': '/apps/mobile-engines/street-racer?game=midnight-club&coep=1',
-  'doom': '/apps/doom/app'
-};
-
 function resolvePlayerUrl(game) {
   const id = (game.id || '').toLowerCase();
-  if (isArcadeTouchDevice && MOBILE_FAST_MAP[id]) return MOBILE_FAST_MAP[id];
   if (STANDALONE_PLAYABLE_MAP[id]) return STANDALONE_PLAYABLE_MAP[id];
 
   let targetUrl = game.embedUrl || game.url || '';
@@ -374,15 +347,9 @@ function renderHorizontalRow(containerId, items) {
 function launchGame(game) {
   if (!game) return;
   saveRecent(game.id);
-  const id = (game.id || '').toLowerCase();
-  // On phone/tablet, launch touch-native mobile engines smoothly inside the theater modal;
-  // on desktop, high-perf WebGPU/WASM apps needing COOP+COEP run top-level.
-  if (game.requiresIsolation && game.nativeAppUrl && !isArcadeTouchDevice) {
+  // Apps needing COOP+COEP SharedArrayBuffer (GTA V, San Andreas) must run top-level on all devices.
+  if (game.requiresIsolation && game.nativeAppUrl) {
     window.location.href = game.nativeAppUrl;
-    return;
-  }
-  if (isArcadeTouchDevice && MOBILE_FAST_MAP[id]) {
-    openTheaterModal(game);
     return;
   }
   openTheaterModal(game);

@@ -1,6 +1,6 @@
-# onlinegames.stream — Full Catalog & Preservation Documentation
+# Online Games Stream (onlinegames.stream) — Full Catalog Documentation
 
-> Comprehensive catalog index and technical reference for onlinegames.stream, an open gaming portal and digital preservation archive hosting 6,100+ playable browser games, system simulators, and WebAssembly applications.
+> Comprehensive catalog index and technical reference for Online Games Stream (onlinegames.stream), a browser gaming portal hosting 6,100+ playable HTML5, WebGPU, WebAssembly, and Flash games plus system simulators.
 
 ## Table of Contents
 1. [Platform Overview](#platform-overview)
@@ -15,8 +15,9 @@
 ---
 
 ## Platform Overview
-onlinegames.stream is an open digital entertainment preservation project designed to maintain browser access to two decades of web gaming heritage. It bridges the gap between classic Macromedia/Adobe Flash games (rendered via the Ruffle WebAssembly emulator) and modern high-performance HTML5/WebGL games.
+Online Games Stream (onlinegames.stream) is a browser gaming portal providing instant access to HTML5/WebGL hits, native WebGPU & WebAssembly console/PC ports (GTA V, GTA San Andreas), and classic Flash games via Ruffle.
 
+- **Brand Name**: Online Games Stream
 - **Domain**: https://onlinegames.stream/
 - **Catalog Size**: 6,136+ indexed playable games
 - **Architecture**: Zero-dependency static frontend with fast CDN delivery and progressive WebAssembly loading

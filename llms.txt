@@ -1,14 +1,17 @@
-# onlinegames.stream
+# Online Games Stream (onlinegames.stream)
 
-> onlinegames.stream is a premier free online gaming platform and digital software preservation archive featuring over 6,100 playable web games. It provides instant access to HTML5 hits, classic Flash arcade titles via WebAssembly, and high-fidelity retro system simulators with zero downloads, zero installations, and cross-platform mobile support.
+> Online Games Stream (onlinegames.stream) is a free online gaming platform featuring over 6,100 playable browser games, hardware-accelerated WebGPU/WebAssembly ports (GTA V, GTA San Andreas), classic Flash arcade titles via Ruffle, and retro system simulators with zero downloads and full mobile touch support.
 
 ## Core Hubs & Sections
+- [Online Games Stream Home](https://onlinegames.stream/): Main portal for 6,000+ free browser games and WebGPU/WebAssembly web ports.
 - [Arcade Hub](https://onlinegames.stream/arcade/): 6,100+ instant-play HTML5 and Flash games with live search, category filtering, and in-page theater mode.
 - [Apps & Simulators](https://onlinegames.stream/apps/): Full system simulators (Windows Reborn XP), console emulators, and standalone web ports.
 - [Web Directory](https://onlinegames.stream/directory/): Hand-curated index of external web ports and interactive digital exhibits.
 - [Archives & Articles](https://onlinegames.stream/blog/): Cultural retrospectives on legendary video games and internet history.
 
 ## Top Playable Games & Standalone Apps
+- [GTA V WebGPU Edition](https://onlinegames.stream/apps/gta-5/): FivePlay WebGPU + WebAssembly GTA V browser port with Story & Sandbox modes and Zero-Lag Turbo tuning.
+- [GTA San Andreas Full Web Edition](https://onlinegames.stream/apps/san-andreas/): Complete San Andreas WebGPU/WebAssembly port with save management and mobile touch controls.
 - [Reborn XP Online Simulator](https://onlinegames.stream/apps/reborn-xp/): Full interactive Windows XP operating system simulator with 3D Pinball, Paint, and Internet Explorer.
 - [Minecraft Browser Edition](https://onlinegames.stream/apps/minecraft/): Fully playable classic Minecraft sandbox directly in your web browser.
 - [Slope 3D Endless Runner](https://onlinegames.stream/apps/slope/): High-speed 3D neon downhill ball runner.

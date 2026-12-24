@@ -1,5 +1,5 @@
-# robots.txt for https://onlinegames.stream/
-# Welcome to onlinegames.stream - 6,000+ Free Online Games & Simulators
+# robots.txt for Online Games Stream (https://onlinegames.stream/)
+# Welcome to Online Games Stream - 6,000+ Free Online Games & Simulators
 
 User-agent: *
 Allow: /
@@ -7,6 +7,12 @@ Disallow: /api/
 
 # Search Engine Crawlers
 User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Mobile
+Allow: /
+
+User-agent: AdsBot-Google
 Allow: /
 
 User-agent: Bingbot
@@ -24,11 +30,17 @@ Allow: /
 User-agent: YandexBot
 Allow: /
 
-# Generative AI & Citability Crawlers (Allowed for GEO and AI Search Visibility)
+# Generative AI & Search Citability Crawlers (Allowed for AI Search Visibility)
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: ClaudeBot

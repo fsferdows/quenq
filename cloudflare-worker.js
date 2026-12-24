@@ -354,12 +354,37 @@ async function handleProxy(url) {
   }
 }
 
+function isInternalEmbedPath(pathname) {
+  return (
+    pathname.startsWith('/api/') ||
+    /^\/apps\/[^/]+\/app(?:\/|\.html|-js\.html|$)/.test(pathname) ||
+    /^\/apps\/fake-updates\/[^/]+\//.test(pathname)
+  );
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const isLocalHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    const isWorkersDev = url.hostname.endsWith('.workers.dev');
 
-    if (url.protocol === 'http:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
-      return Response.redirect(`https://${url.host}${url.pathname}${url.search}`, 301);
+    if (!isLocalHost && (url.protocol === 'http:' || (!isWorkersDev && url.hostname === 'www.onlinegames.stream'))) {
+      return Response.redirect(`https://onlinegames.stream${url.pathname}${url.search}`, 301);
+    }
+
+    if (url.pathname === '/index.html' || url.pathname.endsWith('/index.html')) {
+      const cleanPath = url.pathname === '/index.html' ? '/' : url.pathname.slice(0, -'index.html'.length);
+      return Response.redirect(`https://onlinegames.stream${cleanPath}${url.search}`, 301);
+    }
+
+    if (
+      url.pathname.length > 1 &&
+      !url.pathname.endsWith('/') &&
+      !/\.[a-z0-9]+$/i.test(url.pathname) &&
+      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/cdn-cgi/')
+    ) {
+      return Response.redirect(`https://onlinegames.stream${url.pathname}/${url.search}`, 301);
     }
 
     if (url.pathname === '/cdn-cgi/rum') {
@@ -367,19 +392,25 @@ export default {
     }
 
     if (url.pathname === '/api/proxy' || url.pathname === '/api/proxy/') {
-      return handleProxy(url);
+      const proxyRes = await handleProxy(url);
+      const h = new Headers(proxyRes.headers);
+      h.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(proxyRes.body, { status: proxyRes.status, statusText: proxyRes.statusText, headers: h });
     }
 
     if (url.pathname.startsWith('/api/arcade')) {
-      return env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
+      const arcRes = await env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
+      const h = new Headers(arcRes.headers);
+      h.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(arcRes.body, { status: arcRes.status, statusText: arcRes.statusText, headers: h });
     }
 
     if (url.pathname.startsWith('/apps/gta-5-mobile')) {
-      return Response.redirect(new URL('/apps/gta-5/' + url.search, url).href, 302);
+      return Response.redirect(new URL('/apps/gta-5/' + url.search, url).href, 301);
     }
 
     if (url.pathname.startsWith('/apps/san-andreas-mobile')) {
-      return Response.redirect(new URL('/apps/san-andreas/' + url.search, url).href, 302);
+      return Response.redirect(new URL('/apps/san-andreas/' + url.search, url).href, 301);
     }
 
     let res = await env.ASSETS.fetch(request);
@@ -387,14 +418,19 @@ export default {
       const spaRes = await env.ASSETS.fetch(new URL('/arcade/index.html', url).toString());
       res = request.method === 'HEAD' ? new Response(null, { status: spaRes.status, headers: spaRes.headers }) : spaRes;
     }
-    if (needsIsolation(url)) {
-      const ua = request.headers.get('user-agent') || '';
-      const isWebKit = /iP(hone|ad|od)/i.test(ua) || (/AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg)\//i.test(ua));
+    if (needsIsolation(url) || isInternalEmbedPath(url.pathname)) {
       const h = new Headers(res.headers);
-      h.set('Cross-Origin-Opener-Policy', 'same-origin');
-      h.set('Cross-Origin-Embedder-Policy', isWebKit ? 'require-corp' : 'credentialless');
-      h.set('Cross-Origin-Resource-Policy', 'cross-origin');
-      h.append('Vary', 'User-Agent');
+      if (needsIsolation(url)) {
+        const ua = request.headers.get('user-agent') || '';
+        const isWebKit = /iP(hone|ad|od)/i.test(ua) || (/AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg)\//i.test(ua));
+        h.set('Cross-Origin-Opener-Policy', 'same-origin');
+        h.set('Cross-Origin-Embedder-Policy', isWebKit ? 'require-corp' : 'credentialless');
+        h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        h.append('Vary', 'User-Agent');
+      }
+      if (isInternalEmbedPath(url.pathname)) {
+        h.set('X-Robots-Tag', 'noindex, nofollow');
+      }
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
     }
     return res;

@@ -3,10 +3,11 @@ main = "cloudflare-worker.js"
 compatibility_date = "2026-11-29"
 
 routes = [
-  { pattern = "onlinegames.stream", custom_domain = true }
+  { pattern = "onlinegames.stream", custom_domain = true },
+  { pattern = "www.onlinegames.stream", custom_domain = true }
 ]
 
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/api/proxy*", "/api/arcade*", "/apps/gta-5*", "/apps/san-andreas*", "/apps/project-igi*"]
+run_worker_first = ["/", "/index.html", "/api/proxy*", "/api/arcade*", "/apps/*", "/arcade*", "/directory*", "/blog*", "/about*", "/contact*", "/privacy-policy*", "/terms-of-service*"]

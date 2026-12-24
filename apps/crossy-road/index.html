@@ -155,7 +155,7 @@
 
     // Lane types: grass, road, river
     function createLane(laneIndex) {
-      if (laneIndex <= 1 || laneIndex % 5 === 0) {
+      if (laneIndex <= 1 || laneIndex === 11 || laneIndex === 12 || laneIndex % 5 === 0) {
         return { type: 'grass', y: laneIndex * GRID, items: [] };
       }
       if (Math.random() > 0.4) {

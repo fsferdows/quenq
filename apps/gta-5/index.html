@@ -251,22 +251,22 @@
       <div class="app-container" id="gta5-player-box">
         <button type="button" class="pseudo-exit-btn" id="pseudo-exit-btn">&times; Exit Fullscreen</button>
         <div class="turbo-banner">
-          <span id="turbo-status-text"><strong>⚡ Zero-Lag Turbo Active:</strong> <span class="turbo-desc-long">100% same-origin hosted on onlinegames.stream (75% scale, shadow offload, FXAA, gzip WASM 18.9 MB).</span><span class="turbo-desc-short"></span></span>
+          <span id="turbo-status-text"><strong>⚡ Smooth Anti-Lag Active:</strong> <span class="turbo-desc-long">Same-origin hosted on onlinegames.stream (balanced 4-core CPU cap, 540p fast render, 30 FPS lock, OPFS local cache).</span><span class="turbo-desc-short"></span></span>
           <span id="device-compat-badge">Checking WebGPU &amp; Touch support...</span>
         </div>
 
         <div class="mirror-bar">
-          <button class="mirror-btn active" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics &amp; Touch Setup">
-            🚀 Full Launcher (Story &amp; Sandbox)
+          <button class="mirror-btn active" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=30&amp;scale=1&amp;res=960x540&amp;cores=4&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=0&amp;cbfast=1&amp;cbcopy=1&amp;bindreuse=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iowaitdedup=1&amp;iopar=48&amp;bcfallback=auto" title="Launch directly into Los Santos Sandbox with Smooth Anti-Lag Settings">
+            ⚡ Instant Play: Smooth Sandbox
           </button>
-          <button class="mirror-btn" id="btn-sandbox" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch directly into Los Santos Sandbox with 60 FPS Zero-Lag Turbo Settings">
-            ⚡ Instant Play: Turbo Sandbox
+          <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=30&amp;scale=1&amp;res=960x540&amp;cores=4&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=0&amp;cbfast=1&amp;cbcopy=1&amp;bindreuse=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iowaitdedup=1&amp;iopar=48&amp;bcfallback=auto" title="Launch Story Mode directly with Smooth Anti-Lag Settings">
+            📖 Instant Play: Smooth Story
           </button>
-          <button class="mirror-btn" id="btn-story" data-mode="turbo" data-src="/apps/gta-5/app/game.html?mode=story&amp;fps=60&amp;scale=0.75&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iopar=20&amp;bcfallback=auto" title="Launch Story Mode directly with Zero-Lag Turbo Settings">
-            📖 Instant Play: Turbo Story
+          <button class="mirror-btn" id="btn-launcher" data-mode="launcher" data-src="/apps/gta-5/app/launcher.html" title="Full Launcher with Save Profiles, Story &amp; Sandbox, Graphics (30/60 FPS) &amp; Touch Setup">
+            🚀 Full Launcher (Settings)
           </button>
-          <a class="mirror-btn" id="btn-fullpage" href="/apps/gta-5/app/launcher.html" title="Play Full-Page View on onlinegames.stream">
-            ⛶ Full-Page View
+          <a class="mirror-btn" id="btn-fullpage" href="/apps/gta-5/app/game.html?mode=sandbox&amp;fps=30&amp;scale=1&amp;res=960x540&amp;cores=4&amp;low=1&amp;shadows=0&amp;fxaa=1&amp;texturequality=0&amp;reflectionquality=0&amp;waterquality=0&amp;particlequality=0&amp;grassquality=0&amp;anisotropic=0&amp;lodscale=0.5&amp;pedlod=0.25&amp;vehiclelod=0.5&amp;density=0.5&amp;pedvariety=0&amp;vehiclevariety=0&amp;postfx=0&amp;motionblur=0&amp;dof=0&amp;shadowquality=0&amp;softshadows=0&amp;ssao=0&amp;drawdistance=500&amp;fogvolumes=0&amp;particleshadows=0&amp;longshadows=0&amp;flightstreaming=0&amp;intro=0&amp;bghistory=0&amp;cbfast=1&amp;cbcopy=1&amp;bindreuse=1&amp;rtstate=1&amp;bindlocal=1&amp;dplocal=1&amp;iowaitdedup=1&amp;iopar=48&amp;bcfallback=auto" target="_blank" rel="noopener noreferrer" title="Open GTA V in a Dedicated Tab (Isolated Memory &amp; Zero Browser Freeze)">
+            ⛶ Open Isolated Tab (Fastest)
           </a>
         </div>
 
@@ -380,8 +380,8 @@
       if (isTouch) {
         document.querySelectorAll('button.mirror-btn[data-mode="turbo"]').forEach(btn => {
           btn.dataset.src = btn.dataset.src
-            .replace('fps=60', 'fps=30')
-            .replace('scale=0.75', 'scale=0.5') + '&touch=1&bchalf=1';
+            .replace('res=960x540', 'res=640x360')
+            .replace('cores=4', 'cores=2') + '&touch=1&bchalf=1';
         });
         const launcherBtn = document.getElementById('btn-launcher');
         if (launcherBtn && launcherBtn.dataset.src) {
@@ -393,17 +393,26 @@
         }
       }
 
+      let switchTimer = 0;
       function activateMirror(btn, userTriggered) {
         if (!btn) return;
         document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         setModeTouch(true);
         if (iframe && btn.dataset.src) {
+          const nextSrc = btn.dataset.src;
+          const prevSrc = iframe.getAttribute('src') || '';
           if (userTriggered) iframe.dataset.userPicked = '1';
-          if (iframe.getAttribute('src') !== btn.dataset.src) {
-            iframe.src = btn.dataset.src;
+          if (fullPageLink) fullPageLink.href = nextSrc;
+          if (prevSrc === nextSrc) return;
+          if (switchTimer) { clearTimeout(switchTimer); switchTimer = 0; }
+          if (prevSrc && prevSrc !== 'about:blank' && prevSrc.includes('/apps/gta-5/app/')) {
+            // Unload active WebGPU/WASM workers cleanly so OPFS & memory release before starting next session
+            iframe.src = 'about:blank';
+            switchTimer = setTimeout(() => { iframe.src = nextSrc; }, 140);
+          } else {
+            iframe.src = nextSrc;
           }
-          if (fullPageLink) fullPageLink.href = btn.dataset.src;
         }
       }
 
@@ -439,7 +448,7 @@
 
         const targetId = launchParam === 'story' ? 'btn-story'
           : launchParam === 'launcher' ? 'btn-launcher'
-          : (launchParam === 'sandbox' || isTouch) ? 'btn-sandbox' : 'btn-launcher';
+          : 'btn-sandbox';
         const targetBtn = document.getElementById(targetId);
 
         if (!hasIsolation) {

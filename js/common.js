@@ -212,19 +212,23 @@ document.addEventListener('DOMContentLoaded', function () {
     // Universal Mobile Virtual Gamepad Injection
     // ==========================================
     const vpad = document.createElement('div');
+    const defaultWasd = /\/apps\/(?:minecraft|bully|gta-4|max-payne|red-dead|midnight-club|gta-advance|gta-san-andreas)(?:\/|$)/i.test(location.pathname);
+    let dpadMode = defaultWasd ? 'wasd' : 'arrows';
+
     vpad.className = 'virtual-gamepad';
     vpad.id = 'virtual-gamepad';
     vpad.innerHTML = `
       <div class="vpad-dpad">
-        <button type="button" class="vpad-btn vpad-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
-        <button type="button" class="vpad-btn vpad-left" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37">◀</button>
+        <button type="button" class="vpad-btn vpad-up" data-key="${defaultWasd ? 'w' : 'ArrowUp'}" data-code="${defaultWasd ? 'KeyW' : 'ArrowUp'}" data-keycode="${defaultWasd ? '87' : '38'}">▲</button>
+        <button type="button" class="vpad-btn vpad-left" data-key="${defaultWasd ? 'a' : 'ArrowLeft'}" data-code="${defaultWasd ? 'KeyA' : 'ArrowLeft'}" data-keycode="${defaultWasd ? '65' : '37'}">◀</button>
         <div class="vpad-center"></div>
-        <button type="button" class="vpad-btn vpad-right" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
-        <button type="button" class="vpad-btn vpad-down" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40">▼</button>
+        <button type="button" class="vpad-btn vpad-right" data-key="${defaultWasd ? 'd' : 'ArrowRight'}" data-code="${defaultWasd ? 'KeyD' : 'ArrowRight'}" data-keycode="${defaultWasd ? '68' : '39'}">▶</button>
+        <button type="button" class="vpad-btn vpad-down" data-key="${defaultWasd ? 's' : 'ArrowDown'}" data-code="${defaultWasd ? 'KeyS' : 'ArrowDown'}" data-keycode="${defaultWasd ? '83' : '40'}">▼</button>
       </div>
       <div class="vpad-utility">
-        <button type="button" class="vpad-btn vpad-util-btn" data-key="Enter" data-code="Enter" data-keycode="13">ENTER</button>
-        <button type="button" class="vpad-btn vpad-util-btn" data-key="Space" data-code="Space" data-keycode="32">SPACE</button>
+        <button type="button" class="vpad-util-btn" id="vpad-mode-btn" title="Switch D-Pad between Arrow Keys and WASD">${defaultWasd ? 'WASD' : 'ARROWS'}</button>
+        <button type="button" class="vpad-btn vpad-util-btn" data-key="f" data-code="KeyF" data-keycode="70">F / CAR</button>
+        <button type="button" class="vpad-btn vpad-util-btn" data-key=" " data-code="Space" data-keycode="32">SPACE</button>
       </div>
       <div class="vpad-actions">
         <button type="button" class="vpad-btn vpad-action-btn vpad-btn-blue" data-key="z" data-code="KeyZ" data-keycode="90">Z</button>
@@ -234,6 +238,27 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
     `;
     container.appendChild(vpad);
+
+    const modeBtn = document.getElementById('vpad-mode-btn');
+    if (modeBtn) {
+      const syncMode = () => {
+        const isW = dpadMode === 'wasd';
+        modeBtn.textContent = isW ? 'WASD' : 'ARROWS';
+        const map = isW
+          ? { up: ['w', 'KeyW', '87'], down: ['s', 'KeyS', '83'], left: ['a', 'KeyA', '65'], right: ['d', 'KeyD', '68'] }
+          : { up: ['ArrowUp', 'ArrowUp', '38'], down: ['ArrowDown', 'ArrowDown', '40'], left: ['ArrowLeft', 'ArrowLeft', '37'], right: ['ArrowRight', 'ArrowRight', '39'] };
+        for (const [dir, [k, c, kc]] of Object.entries(map)) {
+          const el = vpad.querySelector('.vpad-' + dir);
+          if (el) { el.dataset.key = k; el.dataset.code = c; el.dataset.keycode = kc; }
+        }
+      };
+      modeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dpadMode = dpadMode === 'wasd' ? 'arrows' : 'wasd';
+        syncMode();
+      });
+    }
 
     // Add Toggle Controls Button in Player Controls
     if (playerControls) {
@@ -259,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const iframeEl = container.querySelector('iframe');
       function syncNativeTouchState(overrideNative) {
         const curSrc = (iframeEl && (iframeEl.getAttribute('src') || iframeEl.src)) || '';
-        const autoNative = /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator|doom)\//i.test(curSrc);
+        const autoNative = /\/apps\/(?:gta-5|san-andreas|project-igi|gta-3|vice-city|dr-driving|hill-climb-racing|diamond-rush|emulator|doom)(?:\/|\.html|$)/i.test(curSrc);
         const hasNative = (typeof overrideNative === 'boolean')
           ? overrideNative
           : (container.hasAttribute('data-native-touch') ? container.getAttribute('data-native-touch') === 'true' : autoNative);
@@ -271,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           container.removeAttribute('data-native-touch');
           ctrlBtn.style.display = '';
-          if (isTouchDevice && window.innerWidth < 1024) {
+          if (isTouchDevice && window.innerWidth <= 1280) {
             vpad.classList.add('is-visible');
             ctrlBtn.classList.add('active');
           }
@@ -287,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (isNative) {
             vpad.classList.remove('is-visible');
             ctrlBtn.classList.remove('active');
-          } else if (isTouchDevice && window.innerWidth < 1024) {
+          } else if (isTouchDevice && window.innerWidth <= 1280) {
             vpad.classList.add('is-visible');
             ctrlBtn.classList.add('active');
           }

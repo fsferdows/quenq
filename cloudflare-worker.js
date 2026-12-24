@@ -357,7 +357,7 @@ async function handleProxy(url) {
 function isInternalEmbedPath(pathname) {
   return (
     pathname.startsWith('/api/') ||
-    /^\/apps\/[^/]+\/app(?:\/|\.html|-js\.html|$)/.test(pathname) ||
+    /^\/apps\/[^/]+\/app(?:-js)?(?:\/|\.html|$)/.test(pathname) ||
     /^\/apps\/fake-updates\/[^/]+\//.test(pathname)
   );
 }
@@ -382,7 +382,8 @@ export default {
       !url.pathname.endsWith('/') &&
       !/\.[a-z0-9]+$/i.test(url.pathname) &&
       !url.pathname.startsWith('/api/') &&
-      !url.pathname.startsWith('/cdn-cgi/')
+      !url.pathname.startsWith('/cdn-cgi/') &&
+      !isInternalEmbedPath(url.pathname)
     ) {
       return Response.redirect(`https://onlinegames.stream${url.pathname}/${url.search}`, 301);
     }

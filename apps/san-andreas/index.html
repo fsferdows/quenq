@@ -121,6 +121,8 @@
     @media (max-width: 640px) {
       .sa-compat-banner { font-size: 11px; padding: 5px 8px; margin-bottom: 4px; gap: 4px; }
     }
+    .mirror-btn.is-secondary { opacity: 0.88; }
+    .mirror-btn[hidden] { display: none !important; }
 </style>
 
   
@@ -229,8 +231,11 @@
       <span id="sa-status-text"><strong>⚡ Original San Andreas Engine:</strong> Streaming WebAssembly + WebGL2 on onlinegames.stream (supports touch controls &amp; saves).</span>
       <span id="sa-compat-badge">Checking JSPI &amp; Browser Isolation...</span>
     </div>
-    <div class="mirror-bar">
+    <div class="mirror-bar" id="sa-mirror-bar">
       <button type="button" class="mirror-btn active" id="sa-btn-orig" data-native="1" data-src="/apps/san-andreas/app/">🎮 Original San Andreas (Chrome / JSPI)</button>
+      <button type="button" class="mirror-btn" id="sa-btn-webgl1" data-engine="webgl" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie">🌐 3D Open World (iPhone / Safari / All Browsers)</button>
+      <button type="button" class="mirror-btn" id="sa-btn-webgl2" data-engine="webgl" data-src="/api/proxy/?cg=free-rally-vice" hidden>🏎️ San Andreas Stunt City</button>
+      <button type="button" class="mirror-btn" id="sa-btn-webgl3" data-engine="webgl" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" hidden>🔫 Gangster Territory Wars</button>
       <a class="mirror-btn" id="sa-fullmem-link" href="/apps/san-andreas/app/" title="Launch Full-Memory Mode in Current Tab">⛶ Full-Memory Mode (Dedicated Tab)</a>
     </div>
     <iframe id="app-iframe" src="about:blank"
@@ -499,36 +504,81 @@ Fullscreen</a>
         location.replace('https://' + location.host + location.pathname + location.search + location.hash);
         return;
       }
-      if (!window.crossOriginIsolated && window.top !== window.self) {
-        try { window.top.location.replace(location.href); } catch (_) { window.open(location.href, '_top'); }
-        return;
-      }
-      const box = document.getElementById('sa-player-box') || document.querySelector('.app-container');
-      const iframe = document.getElementById('app-iframe');
-      const btnOrig = document.getElementById('sa-btn-orig');
-      const badge = document.getElementById('sa-compat-badge');
-      const statusText = document.getElementById('sa-status-text');
+      const urlParams = new URLSearchParams(location.search);
+      const engineParam = (urlParams.get('engine') || '').toLowerCase();
+      const isBot = /bot|crawl|spider|slurp|mediapartners/i.test(navigator.userAgent);
       const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
       const hasJSPI = typeof WebAssembly !== 'undefined' && typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
       const hasSAB = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
 
-      function loadSanAndreas(btn) {
-        if (!iframe) return;
-        const target = (btn && btn.dataset && btn.dataset.src) || '/apps/san-andreas/app/';
+      // On iPhone, iPad (< iOS 27), Safari, Firefox, or any non-JSPI browser, switch directly
+      // to non-isolated WebGL 3D mode instead of hitting the JSPI "BROWSER UPDATE REQUIRED" block.
+      if (engineParam !== 'webgl' && !isBot && !hasJSPI) {
+        const nextUrl = new URL(location.href);
+        nextUrl.searchParams.set('engine', 'webgl');
+        location.replace(nextUrl.toString());
+        return;
+      }
+
+      if (engineParam !== 'webgl' && !window.crossOriginIsolated && window.top !== window.self) {
+        try { window.top.location.replace(location.href); } catch (_) { window.open(location.href, '_top'); }
+        return;
+      }
+
+      const box = document.getElementById('sa-player-box') || document.querySelector('.app-container');
+      const iframe = document.getElementById('app-iframe');
+      const btnOrig = document.getElementById('sa-btn-orig');
+      const btnWebgl1 = document.getElementById('sa-btn-webgl1');
+      const btnWebgl2 = document.getElementById('sa-btn-webgl2');
+      const btnWebgl3 = document.getElementById('sa-btn-webgl3');
+      const fullMemLink = document.getElementById('sa-fullmem-link');
+      const badge = document.getElementById('sa-compat-badge');
+      const statusText = document.getElementById('sa-status-text');
+
+      function syncTouch(isNative) {
         if (typeof window.__ogSyncTouchControls === 'function') {
-          window.__ogSyncTouchControls(true);
+          window.__ogSyncTouchControls(isNative);
         } else if (box) {
-          box.setAttribute('data-native-touch', 'true');
+          if (isNative) box.setAttribute('data-native-touch', 'true');
+          else box.removeAttribute('data-native-touch');
         }
+      }
+
+      function loadSanAndreas(btn) {
+        if (!iframe || !btn) return;
+        const isWebgl = btn.dataset.engine === 'webgl';
+        if (isWebgl && engineParam !== 'webgl') {
+          const nextUrl = new URL(location.href);
+          nextUrl.searchParams.set('engine', 'webgl');
+          location.href = nextUrl.toString();
+          return;
+        }
+        if (!isWebgl && engineParam === 'webgl') {
+          if (!hasJSPI) {
+            if (badge) badge.textContent = isIOS ? '📱 iPhone / Safari 3D Ready' : '🌐 WebGL 3D Mode';
+            if (statusText) {
+              statusText.innerHTML = '<strong>🌐 3D Open World Active:</strong> Original JSPI build requires Chrome/Edge on Android or PC (or iOS 27+). Playing iPhone/Safari 3D edition below.';
+            }
+            return;
+          }
+          const origUrl = new URL(location.href);
+          origUrl.searchParams.delete('engine');
+          location.href = origUrl.toString();
+          return;
+        }
+        document.querySelectorAll('#sa-mirror-bar .mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        syncTouch(btn.dataset.native === '1');
+        const target = btn.dataset.src || '/apps/san-andreas/app/';
         if (iframe.getAttribute('src') !== target) {
           iframe.src = target;
         }
       }
 
-      if (btnOrig) {
-        btnOrig.addEventListener('click', () => loadSanAndreas(btnOrig));
-      }
+      [btnOrig, btnWebgl1, btnWebgl2, btnWebgl3].forEach(btn => {
+        if (btn) btn.addEventListener('click', () => loadSanAndreas(btn));
+      });
 
       window.addEventListener('pagehide', () => {
         if (iframe && iframe.getAttribute('src') && iframe.getAttribute('src') !== 'about:blank') {
@@ -536,24 +586,48 @@ Fullscreen</a>
         }
       });
 
-      if (!hasSAB) {
-        if (badge) badge.textContent = '⚠️ Isolation Required';
-        if (statusText) {
-          statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Tap <em>Full-Memory Mode</em> over HTTPS to run San Andreas cleanly.';
+      if (engineParam === 'webgl') {
+        if (btnWebgl2) btnWebgl2.hidden = false;
+        if (btnWebgl3) btnWebgl3.hidden = false;
+        if (!hasJSPI) {
+          if (btnOrig) btnOrig.hidden = true;
+          if (fullMemLink) {
+            fullMemLink.href = '/api/proxy/?cg=mad-town-andreas-mafia-storie';
+            fullMemLink.target = '_blank';
+            fullMemLink.rel = 'noopener noreferrer';
+            fullMemLink.textContent = '⛶ Open Standalone 3D';
+          }
+          if (badge) badge.textContent = isIOS ? '📱 iPhone / iPad 3D Ready' : '🌐 Safari / Firefox 3D Ready';
+          if (statusText) {
+            statusText.innerHTML = '<strong>🌐 San Andreas 3D Open World:</strong> Optimized for iPhone, iPad, Safari &amp; all browsers with zero JSPI requirement and touch controls enabled.';
+          }
+        } else {
+          if (btnOrig) btnOrig.textContent = '🎮 Switch to Original JSPI Edition';
+          if (badge) badge.textContent = '🌐 WebGL 3D Edition Active';
+          if (statusText) {
+            statusText.innerHTML = '<strong>🌐 Fast 3D WebGL Mode:</strong> Instant open-world gameplay. Switch to Original Edition anytime in Chrome/Edge.';
+          }
         }
+        loadSanAndreas(btnWebgl1);
+      } else if (!hasSAB) {
+        if (badge) badge.textContent = '⚠️ Switching to 3D Mode...';
+        if (statusText) {
+          statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Use <a href="/apps/san-andreas/?engine=webgl" style="color:#8bf526">3D WebGL Mode</a> or open <em>Full-Memory Mode</em> over HTTPS.';
+        }
+        loadSanAndreas(btnWebgl1);
       } else if (!hasJSPI) {
-        if (badge) badge.textContent = isIOS ? '📱 Needs iOS/iPadOS 27+' : '⚠️ Chrome/Edge Recommended';
+        if (badge) badge.textContent = isIOS ? '📱 iPhone / Safari 3D Ready' : '🌐 WebGL 3D Ready';
         if (statusText) {
-          statusText.innerHTML = '<strong>⚠️ WebAssembly JSPI Required:</strong> Update Chrome/Edge (Android/PC) or Safari (iOS 27+) to run GTA San Andreas.';
+          statusText.innerHTML = '<strong>🌐 San Andreas 3D Open World:</strong> Original WASM requires Chrome/Edge JSPI — loading universal 3D edition.';
         }
+        loadSanAndreas(btnWebgl1);
       } else {
         if (badge) badge.textContent = isTouch ? '📱 Chrome Mobile + Touch Ready' : '🖥️ Full Engine Ready';
         if (isTouch && statusText) {
           statusText.innerHTML = '<strong>⚡ Mobile Touch Ready:</strong> First launch caches 78 MB (30 MB engine + 48 MB assets). For maximum phone RAM, tap <em>Full-Memory Mode</em>.';
         }
+        loadSanAndreas(btnOrig);
       }
-
-      loadSanAndreas(btnOrig);
     })();
   </script>
 </body>

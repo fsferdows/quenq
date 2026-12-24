@@ -31,6 +31,9 @@ const APP_MAP = {
 
 function needsIsolation(url) {
   const pathname = url.pathname;
+  if (pathname.startsWith('/apps/san-andreas') && url.searchParams.get('engine') === 'webgl') {
+    return false;
+  }
   return (
     pathname.startsWith('/apps/gta-5') ||
     pathname.startsWith('/apps/san-andreas') ||
@@ -432,6 +435,14 @@ export default {
       if (isInternalEmbedPath(url.pathname)) {
         h.set('X-Robots-Tag', 'noindex, nofollow');
       }
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+    }
+    if (url.pathname.startsWith('/apps/san-andreas') && url.searchParams.get('engine') === 'webgl') {
+      const h = new Headers(res.headers);
+      h.delete('Cross-Origin-Opener-Policy');
+      h.delete('Cross-Origin-Embedder-Policy');
+      h.delete('Cross-Origin-Resource-Policy');
+      h.append('Vary', 'User-Agent');
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
     }
     return res;

@@ -84,6 +84,7 @@
       align-items: center;
       gap: 6px;
     }
+    .mirror-btn[hidden] { display: none !important; }
     .mirror-btn:hover {
       background: #2c374b;
       border-color: #8bf526;
@@ -188,6 +189,7 @@
       align-items: center;
       gap: 6px;
     }
+    .mirror-btn[hidden] { display: none !important; }
     @media (max-width: 900px) and (min-height: 541px) {
       .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen) .mirror-bar { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; padding: 4px !important; margin-bottom: 4px !important; }
       .mirror-btn { justify-content: center; font-size: 10.5px; padding: 5px 6px; min-height: 28px; text-align: center; }
@@ -209,6 +211,70 @@
     @media (max-width: 560px) and (orientation: portrait) {
       .app-container:not(.is-pseudo-fullscreen):not(:fullscreen):not(:-webkit-full-screen):has(.virtual-gamepad.is-visible) #app-iframe { height: clamp(195px, 29dvh, 240px) !important; min-height: 195px !important; }
     }
+    .gta5-compat-panel {
+      width: 100%;
+      box-sizing: border-box;
+      background: radial-gradient(circle at top right, #1b2838 0%, #0d121d 60%, #090c14 100%);
+      border: 1px solid #303b44;
+      border-radius: 10px;
+      padding: 22px 18px;
+      color: #eef3fb;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+    }
+    .gta5-compat-panel[hidden] { display: none !important; }
+    .gta5-compat-panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(17px, 4vw, 22px);
+      color: #ff6b6b;
+    }
+    .gta5-compat-panel p {
+      margin: 0 auto 14px;
+      max-width: 680px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #c7d4e6;
+    }
+    .gta5-alt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      max-width: 780px;
+      margin: 0 auto 14px;
+    }
+    .gta5-alt-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 10px;
+      border-radius: 8px;
+      background: #1c2635;
+      border: 1px solid #3c4d66;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .gta5-alt-btn:hover { background: #263449; border-color: #67e327; color: #fff; }
+    .gta5-alt-btn small { font-weight: 400; font-size: 11px; color: #9fb2ca; }
+    .gta5-alt-primary {
+      background: linear-gradient(135deg, #218c44 0%, #1b6d38 100%);
+      border-color: #67e327;
+    }
+    .gta5-force-btn {
+      background: transparent;
+      color: #9cb0c9;
+      border: 1px solid #3c4a60;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gta5-force-btn:hover { color: #fff; border-color: #8bf526; }
   </style>
 </head>
 <body>
@@ -271,6 +337,7 @@
         </div>
 
         <iframe id="app-iframe" src="about:blank" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock; cross-origin-isolated" allowfullscreen="true" title="GTA V WebGPU Engine"></iframe>
+        <div class="gta5-compat-panel" id="gta5-compat-panel" hidden></div>
 
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -360,12 +427,14 @@
       const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
       const iframe = document.getElementById('app-iframe');
+      const compatPanel = document.getElementById('gta5-compat-panel');
       const box = document.getElementById('gta5-player-box') || document.querySelector('.app-container');
       const badge = document.getElementById('device-compat-badge');
       const statusText = document.getElementById('turbo-status-text');
       const fullPageLink = document.getElementById('btn-fullpage');
       const urlParams = new URLSearchParams(location.search);
       const launchParam = (urlParams.get('launch') || '').toLowerCase();
+      const forceBoot = urlParams.get('forceboot') === '1';
 
       function setModeTouch(isNativeTouchMode) {
         if (typeof window.__ogSyncTouchControls === 'function') {
@@ -394,8 +463,13 @@
       }
 
       let switchTimer = 0;
+      function showIframePlayer() {
+        if (compatPanel) compatPanel.hidden = true;
+        if (iframe) iframe.hidden = false;
+      }
       function activateMirror(btn, userTriggered) {
         if (!btn) return;
+        showIframePlayer();
         document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         setModeTouch(true);
@@ -431,7 +505,34 @@
         }
       }
 
-      // Automatic capability probe: verify crossOriginIsolated + WebGPU + memory64 and launch real GTA V.
+      function showCompatFallback(targetBtn, reasonTitle, reasonBody) {
+        if (iframe) {
+          iframe.src = 'about:blank';
+          iframe.hidden = true;
+        }
+        if (!compatPanel) return;
+        compatPanel.hidden = false;
+        compatPanel.innerHTML =
+          '<h2>' + reasonTitle + '</h2>' +
+          '<p>' + reasonBody + '</p>' +
+          '<div class="gta5-alt-grid">' +
+            '<a class="gta5-alt-btn gta5-alt-primary" href="/apps/vice-city/">🌴 GTA Vice City (3D)<small>Full iPhone, Safari &amp; Touch support</small></a>' +
+            '<a class="gta5-alt-btn gta5-alt-primary" href="/apps/gta-3/">🗽 GTA III (3D)<small>Full iPhone, Safari &amp; Touch support</small></a>' +
+            '<a class="gta5-alt-btn" href="/apps/san-andreas/">🌆 GTA San Andreas (3D)<small>Auto-selects 3D Open World on iOS</small></a>' +
+            '<a class="gta5-alt-btn" href="/apps/gta-4/">🕶️ GTA IV: Liberty City 3D<small>Browser 3D Open World</small></a>' +
+          '</div>' +
+          '<button type="button" class="gta5-force-btn" id="gta5-try-anyway-btn">Try Launching GTA V Engine Anyway</button>';
+        const tryBtn = document.getElementById('gta5-try-anyway-btn');
+        if (tryBtn && targetBtn) {
+          tryBtn.addEventListener('click', () => {
+            const raw = targetBtn.dataset.src;
+            targetBtn.dataset.src = raw + (raw.includes('?') ? '&' : '?') + 'forceboot=1';
+            activateMirror(targetBtn, true);
+          });
+        }
+      }
+
+      // Automatic capability probe: verify crossOriginIsolated + WebGPU + memory64 before launching real GTA V.
       (async function checkWebGPU() {
         let gpuOk = false;
         const hasIsolation = Boolean(window.crossOriginIsolated && typeof window.SharedArrayBuffer !== 'undefined');
@@ -454,21 +555,41 @@
         if (!hasIsolation) {
           if (badge) badge.textContent = '⚠️ Isolation Required';
           if (statusText) {
-            statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Open <a href="' + (fullPageLink?.href || '/apps/gta-5/app/launcher.html') + '" style="color:#8bf526">Full-Page View</a> over HTTPS in Chrome/Edge/Safari.';
+            statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Open <a href="' + (fullPageLink?.href || '/apps/gta-5/app/launcher.html') + '" style="color:#8bf526">Open Isolated Tab</a> over HTTPS in Chrome or Edge.';
+          }
+          if (!forceBoot && !iframe?.dataset.userPicked) {
+            showCompatFallback(
+              targetBtn,
+              'Cross-Origin Isolation Required for GTA V',
+              'GTA V requires a cross-origin isolated HTTPS window with Chrome or Edge. Open an isolated tab or jump straight into a playable 3D GTA game below:'
+            );
+            return;
           }
         } else if (gpuOk) {
           if (isTouch) {
             if (badge) badge.textContent = '📱 Mobile WebGPU + Touch Ready';
             if (statusText) {
-              statusText.innerHTML = '<strong>⚡ Mobile Turbo Sandbox:</strong> Touch controls active. Tap <em>Full-Page View</em> for maximum phone performance.';
+              statusText.innerHTML = '<strong>⚡ Mobile Turbo Sandbox:</strong> Touch controls active. Tap <em>Open Isolated Tab</em> for maximum phone performance.';
             }
           } else {
             if (badge) badge.textContent = '🖥️ WebGPU Hardware Ready';
           }
         } else {
-          if (badge) badge.textContent = hasMem64 ? '⚠️ WebGPU Disabled' : '📱 Needs Chrome/Edge WebGPU';
+          if (badge) badge.textContent = isIOS ? '📱 Needs Chrome/Edge PC or Android' : (hasMem64 ? '⚠️ WebGPU Disabled' : '⚠️ Unsupported Browser');
           if (statusText) {
-            statusText.innerHTML = '<strong>⚡ Compatibility Info:</strong> Full GTA V requires WebGPU &amp; Shared 64-bit WASM (use Chrome on Android/PC with graphics acceleration enabled).';
+            statusText.innerHTML = isIOS
+              ? '<strong>📱 iOS Compatibility Note:</strong> Apple iOS browsers do not support 3 GB Shared 64-bit WASM yet. Play 3D GTA games below or use Chrome on Android/PC.'
+              : '<strong>⚠️ WebGPU / 64-bit WASM Required:</strong> Use Chrome or Edge (128+) with Hardware Acceleration enabled to run full GTA V.';
+          }
+          if (!forceBoot && !iframe?.dataset.userPicked) {
+            showCompatFallback(
+              targetBtn,
+              isIOS ? 'Full GTA V Engine Is Not Supported on iPhone / iPad' : 'WebGPU / 64-Bit WASM Unavailable in This Browser',
+              isIOS
+                ? 'This full 3 GB 64-bit WebAssembly + WebGPU GTA V port requires a Desktop PC or Android Chrome/Edge (128+). Apple iOS browsers (Safari & Chrome on iOS) cannot run Shared 64-bit WASM yet — play these full 3D GTA titles directly on your iPhone:'
+                : 'Your current browser or GPU driver lacks WebGPU or Shared 64-bit WASM. Open this page in up-to-date Google Chrome or Microsoft Edge with Hardware Acceleration enabled, or play one of these instant 3D GTA classics:'
+            );
+            return;
           }
         }
 

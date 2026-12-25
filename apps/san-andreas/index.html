@@ -51,8 +51,40 @@
 <meta name="twitter:image" content="https://onlinegames.stream/apps/san-andreas/preview.jpg" />
 <style>
     .app-container {
-      width: 100% !important;
-      margin: 0 auto 14px;
+        width: 95% !important;
+    }
+    .mirror-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      justify-content: center;
+      background: #141923;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #2b3545;
+    }
+    .mirror-btn {
+      background: #202836;
+      color: #e4e9f2;
+      border: 1px solid #3c4a60;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mirror-btn:hover { background: #2c374b; border-color: #67e327; color: #fff; }
+    .mirror-btn.active {
+      background: linear-gradient(135deg, #67e327 0%, #22c55e 100%);
+      color: #0b0e17;
+      border-color: transparent;
     }
     .sa-compat-banner {
       display: flex;
@@ -60,15 +92,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--bg-elevated-2);
-      border: 0.5px solid var(--separator);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: var(--label);
+      background: linear-gradient(90deg, #121c18 0%, #171c28 100%);
+      border: 1px solid rgba(103, 227, 39, 0.4);
+      border-radius: 8px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #eef3fb;
     }
-    .sa-compat-banner strong { color: var(--accent-text); }
+    .sa-compat-banner strong { color: #8bf526; }
 
     #app-iframe {
         width: 100% !important;

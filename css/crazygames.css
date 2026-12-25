@@ -3,24 +3,22 @@
    ============================================================================ */
 
 :root {
-  --cg-bg: #000000;
-  --cg-surface: #1c1c1e;
-  --cg-surface-2: #2c2c2e;
-  --cg-surface-3: #3a3a3c;
-  --cg-border: rgba(255, 255, 255, 0.14);
+  --cg-bg: #0c0d14;
+  --cg-surface: #13141e;
+  --cg-surface-2: #1c1e2b;
+  --cg-surface-3: #252839;
+  --cg-border: rgba(255, 255, 255, 0.07);
   --cg-text: #ffffff;
-  --cg-muted: rgba(235, 235, 245, 0.68);
-  --cg-violet: #0974df;
-  --cg-violet-soft: #4da3ff;
-  --cg-lime: #30d158;
-  --cg-lime-hi: #0974df;
-  --cg-header-h: 58px;
-  --cg-rail-w: 64px;
-  --cg-rail-open-w: 232px;
-  --cg-radius-card: 14px;
-  --cg-radius-bento: 18px;
-  --cg-glass-bg: rgba(28, 28, 30, 0.66);
-  --cg-glass-border: rgba(255, 255, 255, 0.14);
+  --cg-muted: #9a9fb8;
+  --cg-violet: #7047eb;
+  --cg-violet-soft: #9e8bff;
+  --cg-lime: #67e327;
+  --cg-lime-hi: #8bf526;
+  --cg-header-h: 56px;
+  --cg-rail-w: 60px;
+  --cg-rail-open-w: 224px;
+  --cg-radius-card: 10px;
+  --cg-radius-bento: 12px;
 }
 
 *,
@@ -35,12 +33,10 @@ html,
 body {
   background-color: var(--cg-bg);
   color: var(--cg-text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  line-height: 1.45;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -77,11 +73,10 @@ button {
   left: 0;
   right: 0;
   height: var(--cg-header-h);
-  background: var(--cg-glass-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 0.5px solid var(--cg-glass-border);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  background: rgba(19, 20, 30, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cg-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,13 +142,13 @@ button {
 }
 
 .cg-logo-badge {
-  background: rgba(10, 132, 255, 0.18);
-  color: #66b2ff;
-  border: 0.5px solid rgba(10, 132, 255, 0.42);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  padding: 2px 8px;
+  background: rgba(103, 227, 39, 0.14);
+  color: var(--cg-lime-hi);
+  border: 1px solid rgba(103, 227, 39, 0.32);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
   border-radius: 999px;
 }
 
@@ -173,26 +168,26 @@ button {
 
 .cg-search-input {
   width: 100%;
-  height: 40px;
+  height: 38px;
   padding: 0 38px 0 38px;
   border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  background: rgba(118, 118, 128, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #202230;
   color: #fff;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   outline: none;
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .cg-search-input::placeholder {
-  color: rgba(235, 235, 245, 0.62);
+  color: #8f95b2;
 }
 
 .cg-search-input:focus {
-  background: rgba(118, 118, 128, 0.32);
+  background: #26293a;
   border-color: var(--cg-violet);
-  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.28);
+  box-shadow: 0 0 0 3px rgba(112, 71, 235, 0.25);
 }
 
 .cg-search-icon {
@@ -818,8 +813,8 @@ body.rail-expanded .cg-main {
 }
 
 .cg-card-badge.is-hot {
-  background: #0974df;
-  color: #ffffff;
+  background: var(--cg-lime-hi);
+  color: #0c0d14;
   border-color: transparent;
 }
 
@@ -828,11 +823,11 @@ body.rail-expanded .cg-main {
   top: 7px;
   right: 7px;
   z-index: 4;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 0.5px solid rgba(255, 255, 255, 0.26);
-  background: rgba(28, 28, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 13, 20, 0.8);
   color: #fff;
   font-size: 13px;
   display: flex;
@@ -849,8 +844,8 @@ body.rail-expanded .cg-main {
 }
 
 .cg-card-pin.is-pinned {
-  background: #0974df;
-  color: #ffffff;
+  background: var(--cg-lime-hi);
+  color: #0c0d14;
   border-color: transparent;
 }
 
@@ -912,14 +907,14 @@ body.rail-expanded .cg-main {
 
 .cg-btn-primary {
   margin-top: 12px;
-  height: 40px;
-  padding: 0 20px;
+  height: 38px;
+  padding: 0 18px;
   border-radius: 999px;
   border: none;
-  background: #0974df;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 13.5px;
+  background: var(--cg-lime-hi);
+  color: #0c0d14;
+  font-weight: 900;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1048,19 +1043,19 @@ body.rail-expanded .cg-main {
 
 .cg-theater-btn-action,
 .cg-theater-close {
-  height: 38px;
-  padding: 0 15px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background: var(--cg-surface-2);
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .cg-theater-close {
-  background: #d83b31;
+  background: #dc2626;
   border-color: transparent;
 }
 
@@ -1604,6 +1599,46 @@ body.rail-expanded .cg-main {
   }
 }
 
+/* ============================================================================
+   Subtle Apple Website Polish Layer (Preserves Original CrazyGames Palette)
+   ============================================================================ */
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.cg-header,
+.cg-pseudo-exit,
+.cg-pad-btn {
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.cg-card,
+.cg-icon-btn,
+.cg-bar-btn,
+.cg-page-btn,
+.cg-mood-card,
+.cg-bento-tile,
+.cg-chip {
+  transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.cg-icon-btn:active,
+.cg-bar-btn:active,
+.cg-page-btn:active {
+  transform: scale(0.97);
+}
+
 @media (hover: none), (pointer: coarse) {
   .cg-icon-btn,
   .cg-cta-pill,
@@ -1612,6 +1647,7 @@ body.rail-expanded .cg-main {
   .cg-theater-btn-action,
   .cg-theater-close {
     min-height: 44px;
+    touch-action: manipulation;
   }
 }
 
@@ -1628,16 +1664,9 @@ body.rail-expanded .cg-main {
 
 @media (prefers-reduced-transparency: reduce) {
   .cg-header,
-  .cg-pseudo-exit {
+  .cg-pseudo-exit,
+  .cg-pad-btn {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: var(--cg-surface) !important;
-  }
-}
-
-@media (prefers-contrast: more) {
-  :root {
-    --cg-border: #ffffff;
-    --cg-muted: #ffffff;
   }
 }

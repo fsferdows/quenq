@@ -40,13 +40,47 @@
   </script>
   <link href="/css/styles.css" rel="stylesheet" type="text/css"/>
   <style>
-    .app-container { width: 100% !important; margin: 0 auto 14px; }
+    .app-container { width: 95% !important; margin: 0 auto; }
+    .mirror-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      justify-content: center;
+      background: #191f28;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #303b44;
+    }
+    .mirror-btn {
+      background: #252e3b;
+      color: #e0e6ed;
+      border: 1px solid #4a5a6e;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .mirror-btn:hover {
+      background: #344254;
+      border-color: #7047eb;
+      color: #fff;
+    }
+    .mirror-btn.active {
+      background: linear-gradient(135deg, #7047eb 0%, #00d2ff 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(112, 71, 235, 0.4);
+    }
     #app-iframe {
       width: 100% !important;
       aspect-ratio: 16 / 9 !important;
       max-height: 85vh !important;
-      background-color: #000000;
-      border-radius: 14px;
+      background-color: #0b0e17;
+      border-radius: 8px;
       overflow: hidden;
       margin: 0 auto;
       border: 1px solid #303b44;

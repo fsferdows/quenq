@@ -25,57 +25,46 @@
 <meta content="https://onlinegames.stream/apps/gta-3/" property="og:url"/>
 <style>
     .app-container {
-        width: 95% !important;
-        margin: 0 auto;
+      width: 100% !important;
+      margin: 0 auto 14px;
     }
-    .mirror-bar {
+    .perf-banner {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
-      justify-content: center;
-      background: #191f28;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #303b44;
-    }
-    .mirror-btn {
-      background: #252e3b;
-      color: #e0e6ed;
-      border: 1px solid #4a5a6e;
-      border-radius: 6px;
-      padding: 8px 14px;
+      background: var(--bg-elevated-2);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
       font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
+      color: var(--label);
     }
-    .mirror-btn:hover {
-      background: #344254;
-      border-color: #7047eb;
-      color: #fff;
-    }
-    .mirror-btn.active {
-      background: linear-gradient(135deg, #7047eb 0%, #00d2ff 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 2px 10px rgba(112, 71, 235, 0.4);
-    }
+    .perf-banner strong { color: var(--accent-text); }
     #app-iframe {
         width: 100% !important;
         aspect-ratio: 16 / 9 !important;
         max-height: 85vh !important;
-        background-color: #171c20;
-        border-radius: 8px;
+        background-color: #000000;
+        border-radius: 14px;
         overflow: hidden;
         margin: 0 auto;
         border: 1px solid #303b44;
         display: block;
+        touch-action: none;
+    }
+    .app-container:fullscreen .perf-banner,
+    .app-container:-webkit-full-screen .perf-banner,
+    .app-container.is-pseudo-fullscreen .perf-banner {
+      display: none !important;
     }
     @media (max-width: 768px) {
-      .mirror-bar { flex-direction: column; align-items: stretch; }
-      .mirror-btn { text-align: center; font-size: 12px; padding: 7px 10px; }
+      .perf-banner { font-size: 11px; padding: 5px 8px; margin-bottom: 4px; gap: 4px; }
+      .mirror-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 5px; margin-bottom: 6px; }
+      .mirror-btn { justify-content: center; text-align: center; font-size: 11px; padding: 6px 8px; }
+      .mirror-btn.full-span { grid-column: 1 / -1; }
     }
 </style>
 <meta content="strict-origin-when-cross-origin" name="referrer"/>
@@ -157,9 +146,18 @@
 <div id="main">
 <div style="text-align: center; margin-bottom: 15px;"><div style="display: inline-block; background: linear-gradient(180deg, #fefefe 0%, #e8eef4 100%); border: 1px solid #7f9db9; border-radius: 4px; padding: 6px 18px; font-size: 13px; color: #223e65; font-family: Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">✦ onlinegames.stream — Preserving Classic Web Culture, Flash Games &amp; Retro Software ✦</div></div>
 <div class="app-container" data-native-touch="true">
-<iframe allow="accelerometer; autoplay; camera; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; microphone; midi; picture-in-picture; clipboard-read; clipboard-write; web-share" allowfullscreen="true" id="app-iframe" referrerpolicy="strict-origin-when-cross-origin" src="/apps/gta-3/app/"></iframe>
+<div class="perf-banner">
+  <span id="g3-status-text"><strong>⚡ Smooth Anti-Lag Ready:</strong> Frame Limiter enabled, blur trails off, and touch controls active across Phone, Tablet &amp; PC.</span>
+  <span id="g3-device-badge">Detecting device...</span>
+</div>
+<div class="mirror-bar" id="g3-mirror-bar">
+  <button type="button" class="mirror-btn active" id="g3-btn-smooth" data-lite="1">⚡ Smooth 30 FPS (Anti-Lag / Mobile)</button>
+  <button type="button" class="mirror-btn" id="g3-btn-hd" data-lite="0">🚀 60 FPS HD (Laptop / PC)</button>
+  <a class="mirror-btn full-span" id="g3-fulltab-link" href="/apps/gta-3/app/?lite=1">⛶ Full-Page View</a>
+</div>
+<iframe allow="accelerometer; autoplay; camera; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; microphone; midi; picture-in-picture; clipboard-read; clipboard-write; web-share" allowfullscreen="true" id="app-iframe" referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
 <div class="player-controls">
-<a class="action-btn" href="javascript:void(0)" onclick="document.getElementById('app-iframe').src='/apps/gta-3/app/';" id="reload-btn">
+<a class="action-btn" href="javascript:void(0)" id="reload-btn">
 <svg viewbox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
 Reload</a>
 <a class="action-btn" href="#" id="share-btn">
@@ -187,7 +185,7 @@ Fullscreen</a>
 <li><strong>Gamepad &amp; Mobile Touch Controls:</strong> Full native support for standard Xbox and PlayStation controllers via USB or Bluetooth, as well as on-screen touch controls for touchscreen laptops and mobile devices.</li>
 <li><strong>Full Audio &amp; Radio Stations:</strong> Original talk shows, soundtracks, and sound effects stream on demand without consuming excessive storage.</li>
 </ul>
-<p><a href="/blog/ultimate-gta-3-cheats/" target="_blank"><strong>Looking for Cheats? Click here to view the complete GTA 3 cheat codes list.</strong></a></p>
+<p><a href="/blog/ultimate-gta-3-cheats/"><strong>Looking for Cheats? Click here to view the complete GTA 3 cheat codes list.</strong></a></p>
 </div>
 </div>
 <div class="cnt-ft"></div>
@@ -303,8 +301,107 @@ Fullscreen</a>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const iframe = document.getElementById('app-iframe');
-        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const reloadBtn = document.getElementById('reload-btn');
         const shareBtn = document.getElementById('share-btn');
+        const btnSmooth = document.getElementById('g3-btn-smooth');
+        const btnHd = document.getElementById('g3-btn-hd');
+        const fullTabLink = document.getElementById('g3-fulltab-link');
+        const badge = document.getElementById('g3-device-badge');
+        const statusText = document.getElementById('g3-status-text');
+
+        const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isTouch = isIOS || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 1024;
+        const lowMem = ('deviceMemory' in navigator) && navigator.deviceMemory <= 4;
+
+        function buildGta3Ini(lite) {
+            const w = lite ? 854 : 960;
+            const h = lite ? 480 : 540;
+            const dist = lite ? '0.950000' : '1.200000';
+            const dens = lite ? '0.750000' : '1.000000';
+            const limiter = lite ? 1 : 0;
+            const method = isTouch ? 1 : 0;
+            return `[VideoMode]\nWidth=${w}\nHeight=${h}\nDepth=32\nSubsystem=0\nWindowed=1\n` +
+                `[Controller]\nHeadBob1stPerson=0\nHorizantalMouseSens=0.002500\nInvertMouseVertically=1\nDisableMouseSteering=1\nVibration=0\nMethod=${method}\nInvertPad=0\n` +
+                `[Audio]\nSfxVolume=64\nMusicVolume=64\nMP3BoostVolume=0\nRadio=0\nSpeakerType=0\nProvider=0\nDynamicAcoustics=0\n` +
+                `[Display]\nBrightness=256\nDrawDistance=${dist}\nSubtitles=1\nShowHud=1\nRadarMode=0\nShowLegends=0\nPedDensity=${dens}\nCarDensity=${dens}\nCutsceneBorders=1\n` +
+                `[Graphics]\nAspectRatio=0\nVSync=1\nTrails=0\nFrameLimiter=${limiter}\nMultiSampling=0\n` +
+                `[General]\nSkinFile=$$""\nLanguage=0\nDrawVersionText=0\nNoMovies=1\n`;
+        }
+
+        function syncIdbfsIni(iniText) {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) return resolve();
+                try {
+                    const req = indexedDB.open('/gta3-assets/local/userfiles', 21);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('FILE_DATA')) {
+                            const s = db.createObjectStore('FILE_DATA');
+                            s.createIndex('timestamp', 'timestamp', { unique: false });
+                        }
+                    };
+                    req.onsuccess = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('FILE_DATA')) { db.close(); return resolve(); }
+                        try {
+                            const tx = db.transaction('FILE_DATA', 'readwrite');
+                            const store = tx.objectStore('FILE_DATA');
+                            const key = '/gta3-assets/local/userfiles/re3.ini';
+                            const getReq = store.get(key);
+                            getReq.onsuccess = () => {
+                                if (getReq.result) {
+                                    const bytes = new TextEncoder().encode(iniText);
+                                    store.put({ timestamp: new Date(), mode: 33206, contents: bytes }, key);
+                                }
+                            };
+                            tx.oncomplete = () => { db.close(); resolve(); };
+                            tx.onerror = () => { db.close(); resolve(); };
+                        } catch (_) { db.close(); resolve(); }
+                    };
+                    req.onerror = () => resolve();
+                } catch (_) { resolve(); }
+            });
+        }
+
+        async function launchGta3Mode(btn) {
+            if (!btn || !iframe) return;
+            const lite = btn.dataset.lite === '1';
+            document.querySelectorAll('#g3-mirror-bar button.mirror-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const ini = buildGta3Ini(lite);
+            try { localStorage.setItem('regta3dos.re3.ini', ini); } catch (_) {}
+            await syncIdbfsIni(ini);
+            const url = `/apps/gta-3/app/?lite=${lite ? 1 : 0}`;
+            if (fullTabLink) fullTabLink.href = url;
+            iframe.src = url;
+            if (statusText) {
+                statusText.innerHTML = lite
+                    ? '<strong>⚡ Smooth 30 FPS Active:</strong> Blur trails off, 480p scale, Frame Limiter ON, touch &amp; gamepad ready.'
+                    : '<strong>🚀 60 FPS HD Active:</strong> Trails off, 540p scale, smooth desktop rendering.';
+            }
+        }
+
+        if (badge) {
+            badge.textContent = isTouch ? '📱 Touch Controls Active' : '🖥️ Keyboard / Gamepad Ready';
+        }
+
+        if (btnSmooth) btnSmooth.addEventListener('click', () => launchGta3Mode(btnSmooth));
+        if (btnHd) btnHd.addEventListener('click', () => launchGta3Mode(btnHd));
+        if (reloadBtn) {
+            reloadBtn.addEventListener('click', e => {
+                e.preventDefault();
+                const active = document.querySelector('#g3-mirror-bar button.mirror-btn.active') || btnSmooth;
+                launchGta3Mode(active);
+            });
+        }
+
+        launchGta3Mode((isTouch || lowMem) ? btnSmooth : btnHd);
+
+        window.addEventListener('pagehide', () => {
+            if (iframe && iframe.getAttribute('src') !== 'about:blank') {
+                try { iframe.src = 'about:blank'; } catch (_) {}
+            }
+        });
 
         function focusGame() {
             if (iframe && iframe.contentWindow) {
@@ -313,17 +410,6 @@ Fullscreen</a>
         }
 
         document.querySelector('.app-container').addEventListener('click', focusGame);
-
-        fullscreenBtn.addEventListener('click', e => {
-            e.preventDefault();
-            if (iframe.requestFullscreen) { iframe.requestFullscreen(); }
-            else if (iframe.webkitRequestFullscreen) { iframe.webkitRequestFullscreen(); }
-
-            if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
-                navigator.keyboard.lock(['Escape']).catch(err => { });
-            }
-            setTimeout(focusGame, 100);
-        });
 
         async function copyUrl(url) {
             try {
@@ -370,14 +456,6 @@ Fullscreen</a>
                 await copyUrl(shareUrl);
             });
         }
-
-        document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
-                    navigator.keyboard.unlock();
-                }
-            }
-        });
 
         const faqItems = document.querySelectorAll('.faq-item');
         faqItems.forEach(item => {

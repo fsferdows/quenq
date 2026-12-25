@@ -40,47 +40,13 @@
   </script>
   <link href="/css/styles.css" rel="stylesheet" type="text/css"/>
   <style>
-    .app-container { width: 95% !important; margin: 0 auto; }
-    .mirror-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      justify-content: center;
-      background: #191f28;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #303b44;
-    }
-    .mirror-btn {
-      background: #252e3b;
-      color: #e0e6ed;
-      border: 1px solid #4a5a6e;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-    .mirror-btn:hover {
-      background: #344254;
-      border-color: #7047eb;
-      color: #fff;
-    }
-    .mirror-btn.active {
-      background: linear-gradient(135deg, #7047eb 0%, #00d2ff 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 2px 10px rgba(112, 71, 235, 0.4);
-    }
+    .app-container { width: 100% !important; margin: 0 auto 14px; }
     #app-iframe {
       width: 100% !important;
       aspect-ratio: 16 / 9 !important;
       max-height: 85vh !important;
-      background-color: #0b0e17;
-      border-radius: 8px;
+      background-color: #000000;
+      border-radius: 14px;
       overflow: hidden;
       margin: 0 auto;
       border: 1px solid #303b44;
@@ -150,18 +116,24 @@
       <div class="app-container">
         <!-- Multi-Mirror Server Switcher -->
         <div class="mirror-bar">
+          <a class="mirror-btn" href="/apps/san-andreas/" title="Play Original GTA San Andreas WASM Edition (Chrome / Android / PC)">
+            🎮 Original San Andreas (WASM)
+          </a>
           <button class="mirror-btn active" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie" title="Mad Town San Andreas Mafia Story 3D">
             ⚡ Mirror 1: San Andreas 3D Open World
           </button>
           <button class="mirror-btn" data-src="/api/proxy/?cg=free-rally-vice" title="Vice &amp; Andreas Stunt Racing 3D">
-            🏎️ Mirror 2: San Andreas Stunt City
+            🏎️ Mirror 2: Fast 3D Stunt City
           </button>
           <button class="mirror-btn" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" title="Gangster Territory Wars 3D">
             🔫 Mirror 3: Gangster Territory Wars
           </button>
+          <a class="mirror-btn" id="sa3d-tab-link" href="/api/proxy/?cg=mad-town-andreas-mafia-storie" title="Open Full-Page View">
+            ⛶ Full-Page View
+          </a>
         </div>
 
-        <iframe id="app-iframe" src="/api/proxy/?cg=mad-town-andreas-mafia-storie" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="GTA: San Andreas 3D Open World"></iframe>
+        <iframe id="app-iframe" src="/api/proxy/?cg=mad-town-andreas-mafia-storie" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals" title="GTA: San Andreas 3D Open World"></iframe>
         
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -253,28 +225,16 @@
 
   <script src="/js/common.js"></script>
   <script>
-    document.querySelectorAll('.mirror-btn').forEach(btn => {
+    const saTabLink = document.getElementById('sa3d-tab-link');
+    document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.mirror-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const iframe = document.getElementById('app-iframe');
-        iframe.src = btn.dataset.src;
+        if (iframe) iframe.src = btn.dataset.src;
+        if (saTabLink) saTabLink.href = btn.dataset.src;
       });
     });
-
-    const fsBtn = document.getElementById('fullscreen-btn');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const iframe = document.getElementById('app-iframe');
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        } else {
-          if (iframe.requestFullscreen) iframe.requestFullscreen();
-          else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
-        }
-      });
-    }
 
     const shareBtn = document.getElementById('share-btn');
     if (shareBtn) {
@@ -282,8 +242,8 @@
         e.preventDefault();
         const shareData = { title: 'Play GTA: San Andreas Online', text: 'Play GTA: San Andreas Online in your browser on onlinegames.stream!', url: window.location.href };
         if (navigator.share) await navigator.share(shareData).catch(() => {});
-        else {
-          await navigator.clipboard.writeText(window.location.href);
+        else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href).catch(() => {});
           alert('Link copied to clipboard!');
         }
       });

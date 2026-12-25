@@ -40,17 +40,16 @@
   </script>
   <link href="/css/styles.css" rel="stylesheet" type="text/css"/>
   <style>
-    .app-container { width: 95% !important; margin: 0 auto; }
+    .app-container { width: 100% !important; margin: 0 auto 14px; }
     #bully-frame {
       width: 100%;
       aspect-ratio: 16 / 9;
       max-height: 85vh;
       background: #000;
-      border-radius: 8px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #303b44;
+      border: 0.5px solid var(--separator);
       display: block;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.8);
     }
   </style>
 </head>
@@ -92,7 +91,12 @@
       </div>
 
       <div class="app-container">
-        <iframe id="bully-frame" src="/api/proxy/?cg=gangsters-squad" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="Bully Web Player"></iframe>
+        <div class="mirror-bar">
+          <button type="button" class="mirror-btn active" data-src="/api/proxy/?cg=gangsters-squad">⚡ Server 1: Bullworth Action 3D</button>
+          <button type="button" class="mirror-btn" data-src="/api/proxy/?cg=stick-war">🏫 Server 2: Campus Turf Battle (Lite)</button>
+          <a class="mirror-btn" id="bully-tab-link" href="/api/proxy/?cg=gangsters-squad">⛶ Full-Page View</a>
+        </div>
+        <iframe id="bully-frame" src="/api/proxy/?cg=gangsters-squad" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals" title="Bully Web Player"></iframe>
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
             <svg viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.2C16.5,7.69 17.21,8 18,8C19.66,8 21,6.66 21,5C21,3.34 19.66,2 18,2C16.34,2 15,3.34 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.8C7.5,9.31 6.79,9 6,9C4.34,9 3,10.34 3,12C3,13.66 4.34,15 6,15C6.79,15 7.5,14.69 8.04,14.2L15.17,18.35C15.12,18.58 15.08,18.79 15.08,19C15.08,20.66 16.42,22 18,22C19.66,22 21,20.66 21,19C21,17.34 19.66,16.08 18,16.08Z"/></svg>
@@ -150,5 +154,29 @@
   </div>
 
   <script src="/js/common.js"></script>
+  <script>
+    const bullyFrame = document.getElementById('bully-frame');
+    const bullyTab = document.getElementById('bully-tab-link');
+    document.querySelectorAll('button.mirror-btn[data-src]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('button.mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (bullyFrame) bullyFrame.src = btn.dataset.src;
+        if (bullyTab) bullyTab.href = btn.dataset.src;
+      });
+    });
+    const shareBtn = document.getElementById('share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const shareData = { title: 'Play Bully Online', text: 'Play Bully in your browser on onlinegames.stream!', url: window.location.href };
+        if (navigator.share) await navigator.share(shareData).catch(() => {});
+        else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href).catch(() => {});
+          alert('Link copied to clipboard!');
+        }
+      });
+    }
+  </script>
 </body>
 </html>

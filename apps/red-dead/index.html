@@ -40,18 +40,17 @@
   </script>
   <link href="/css/styles.css" rel="stylesheet" type="text/css"/>
   <style>
-    .app-container { width: 95% !important; margin: 0 auto; }
+    .app-container { width: 100% !important; margin: 0 auto 14px; }
     #app-iframe {
       width: 100% !important;
       aspect-ratio: 16 / 9 !important;
       max-height: 85vh !important;
-      background-color: #0b0e17;
-      border-radius: 8px;
+      background-color: #000000;
+      border-radius: 14px;
       overflow: hidden;
       margin: 0 auto;
-      border: 1px solid #303b44;
+      border: 0.5px solid var(--separator);
       display: block;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
     }
   </style>
 </head>
@@ -93,7 +92,11 @@
       </div>
 
       <div class="app-container">
-        <iframe id="app-iframe" src="/api/proxy/?cg=western-shooter-battle-gun-duel" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals allow-popups" title="Red Dead Redemption 3D Simulator"></iframe>
+        <div class="mirror-bar">
+          <button type="button" class="mirror-btn active" data-src="/api/proxy/?cg=western-shooter-battle-gun-duel">⚡ Server 1: Frontier Duel 3D (Mobile &amp; PC)</button>
+          <a class="mirror-btn" href="/api/proxy/?cg=western-shooter-battle-gun-duel">⛶ Full-Page View</a>
+        </div>
+        <iframe id="app-iframe" src="/api/proxy/?cg=western-shooter-battle-gun-duel" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; screen-wake-lock; pointer-lock" allowfullscreen="true" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals" title="Red Dead Redemption 3D Simulator"></iframe>
         
         <div class="player-controls">
           <a class="action-btn" href="#" id="share-btn">
@@ -164,5 +167,19 @@
   </div>
 
   <script src="/js/common.js"></script>
+  <script>
+    const shareBtn = document.getElementById('share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const shareData = { title: 'Play Red Dead Redemption Online', text: 'Play Red Dead Redemption Wild West 3D in your browser on onlinegames.stream!', url: window.location.href };
+        if (navigator.share) await navigator.share(shareData).catch(() => {});
+        else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href).catch(() => {});
+          alert('Link copied to clipboard!');
+        }
+      });
+    }
+  </script>
 </body>
 </html>

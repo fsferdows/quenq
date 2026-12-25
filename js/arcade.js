@@ -72,12 +72,16 @@ const CURATED_BENTO = [
 const GTA_ROCKSTAR_COLLECTION = [
   { id: 'gta-5', name: 'GTA V WebGPU', genre: 'action', thumb: '/apps/gta-5/preview.jpg', nativeAppUrl: '/apps/gta-5/', requiresIsolation: true, badge: 'TURBO', embedUrl: '/apps/gta-5/' },
   { id: 'san-andreas', name: 'GTA: San Andreas', genre: 'action', thumb: '/apps/san-andreas/preview.jpg', nativeAppUrl: '/apps/san-andreas/', requiresIsolation: true, embedUrl: '/apps/san-andreas/' },
-  { id: 'vice-city', name: 'GTA: Vice City', genre: 'action', thumb: '/apps/vice-city/preview.jpg', nativeAppUrl: '/apps/vice-city/', embedUrl: '/apps/vice-city/app/' },
-  { id: 'gta-3', name: 'GTA III', genre: 'action', thumb: '/apps/gta-3/preview.jpg', nativeAppUrl: '/apps/gta-3/', embedUrl: '/apps/gta-3/app/' },
-  { id: 'gta-4', name: 'GTA IV: Liberty City', genre: 'action', thumb: '/images/thumbnails/gta-4.jpg', nativeAppUrl: '/apps/gta-4/', embedUrl: '/api/proxy/?cg=grand-action-simulator-new-york-car-gang' },
-  { id: 'gta-1', name: 'GTA 1 Classic', genre: 'arcade', thumb: '/images/thumbnails/gta-1.jpg', nativeAppUrl: '/apps/gta-1/', embedUrl: '/api/proxy/?cg=grand-action-simulator-new-york-car-gang' },
-  { id: 'gta-2', name: 'GTA 2 Classic', genre: 'arcade', thumb: '/images/thumbnails/gta-2.jpg', nativeAppUrl: '/apps/gta-2/', embedUrl: '/api/proxy/?cg=free-rally-vice' },
-  { id: 'bully', name: 'Bully (Canis Canem)', genre: 'action', thumb: '/images/thumbnails/bully.jpg', nativeAppUrl: '/apps/bully/', embedUrl: '/api/proxy/?cg=stick-war' }
+  { id: 'vice-city', name: 'GTA: Vice City', genre: 'action', thumb: '/apps/vice-city/preview.jpg', nativeAppUrl: '/apps/vice-city/', embedUrl: '/apps/vice-city/app/?max_fps=30&lite=1' },
+  { id: 'gta-3', name: 'GTA III', genre: 'action', thumb: '/apps/gta-3/preview.jpg', nativeAppUrl: '/apps/gta-3/', embedUrl: '/apps/gta-3/app/?lite=1' },
+  { id: 'gta-4', name: 'GTA IV: Liberty City', genre: 'action', thumb: '/images/thumbnails/gta-4.jpg', nativeAppUrl: '/apps/gta-4/', embedUrl: '/api/proxy/?cg=gangster-contract-mafia-wars' },
+  { id: 'gta-advance', name: 'GTA Advance', genre: 'action', thumb: '/images/thumbnails/gta-advance.jpg', nativeAppUrl: '/apps/gta-advance/', embedUrl: '/api/proxy/?cg=gangsters' },
+  { id: 'gta-1', name: 'GTA 1 Classic', genre: 'arcade', thumb: '/images/thumbnails/gta-1.jpg', nativeAppUrl: '/apps/gta-1/', requiresIsolation: true, embedUrl: '/apps/gta-1/' },
+  { id: 'gta-2', name: 'GTA 2 Classic', genre: 'arcade', thumb: '/images/thumbnails/gta-2.jpg', nativeAppUrl: '/apps/gta-2/', requiresIsolation: true, embedUrl: '/apps/gta-2/' },
+  { id: 'bully', name: 'Bully (Canis Canem)', genre: 'action', thumb: '/images/thumbnails/bully.jpg', nativeAppUrl: '/apps/bully/', embedUrl: '/api/proxy/?cg=gangsters-squad' },
+  { id: 'midnight-club', name: 'Midnight Club Racing', genre: 'racing', thumb: '/images/thumbnails/midnight-club.jpg', nativeAppUrl: '/apps/midnight-club/', embedUrl: '/api/proxy/?cg=free-rally-vice' },
+  { id: 'max-payne', name: 'Max Payne Noir', genre: 'shooting', thumb: '/images/thumbnails/max-payne.jpg', nativeAppUrl: '/apps/max-payne/', embedUrl: '/api/proxy/?cg=time-shooter-3-swat' },
+  { id: 'red-dead', name: 'Red Dead Wild West', genre: 'shooting', thumb: '/images/thumbnails/red-dead.jpg', nativeAppUrl: '/apps/red-dead/', embedUrl: '/api/proxy/?cg=western-shooter-battle-gun-duel' }
 ];
 
 const FEATURED_HITS = [
@@ -127,14 +131,21 @@ const FLASH_CLASSICS = [
 const STANDALONE_PLAYABLE_MAP = {
   'reborn-xp': '/apps/reborn-xp/app/',
   'minecraft': '/apps/minecraft/app-js.html',
-  'vice-city': '/apps/vice-city/app/',
-  'gta-vice-city': '/apps/vice-city/app/',
+  'vice-city': '/apps/vice-city/app/?max_fps=30&lite=1',
+  'gta-vice-city': '/apps/vice-city/app/?max_fps=30&lite=1',
   'san-andreas': '/apps/san-andreas/',
   'gta-san-andreas': '/apps/san-andreas/',
-  'gta-3': '/apps/gta-3/app/',
-  'gta-iii': '/apps/gta-3/app/',
+  'gta-3': '/apps/gta-3/app/?lite=1',
+  'gta-iii': '/apps/gta-3/app/?lite=1',
   'gta-5': '/apps/gta-5/',
   'gta-v': '/apps/gta-5/',
+  'gta-4': '/api/proxy/?cg=gangster-contract-mafia-wars',
+  'gta-iv': '/api/proxy/?cg=gangster-contract-mafia-wars',
+  'gta-advance': '/api/proxy/?cg=gangsters',
+  'bully': '/api/proxy/?cg=gangsters-squad',
+  'max-payne': '/api/proxy/?cg=time-shooter-3-swat',
+  'midnight-club': '/api/proxy/?cg=free-rally-vice',
+  'red-dead': '/api/proxy/?cg=western-shooter-battle-gun-duel',
   'dr-driving': '/apps/dr-driving/app/',
   'hill-climb-racing': '/apps/hill-climb-racing/app/',
   'diamond-rush': '/apps/diamond-rush/app.html',
@@ -159,6 +170,14 @@ const STANDALONE_PAGE_MAP = {
   'gta-san-andreas': '/apps/san-andreas/',
   'vice-city': '/apps/vice-city/',
   'gta-3': '/apps/gta-3/',
+  'gta-4': '/apps/gta-4/',
+  'gta-1': '/apps/gta-1/',
+  'gta-2': '/apps/gta-2/',
+  'gta-advance': '/apps/gta-advance/',
+  'bully': '/apps/bully/',
+  'max-payne': '/apps/max-payne/',
+  'midnight-club': '/apps/midnight-club/',
+  'red-dead': '/apps/red-dead/',
   'project-igi': '/apps/project-igi/',
   'reborn-xp': '/apps/reborn-xp/',
   'minecraft': '/apps/minecraft/',
@@ -376,10 +395,22 @@ function openTheaterModal(game) {
 
   if (loader) loader.classList.remove('is-done');
   if (frame) {
+    if (playUrl.startsWith('/api/proxy/')) {
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals');
+    } else {
+      frame.removeAttribute('sandbox');
+    }
     frame.onload = () => {
       if (loader) loader.classList.add('is-done');
     };
     frame.src = playUrl;
+  }
+
+  const isTouchEnv = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  const hasNativeTouch = /\/apps\/(?:vice-city|gta-3|san-andreas|gta-5|dr-driving|hill-climb-racing|diamond-rush|doom|flappy-bird|2048|slope|crossy-road|doodle-jump|bad-ice-cream|cookie-clicker|project-igi)/i.test(playUrl);
+  const gp = document.getElementById('cg-gamepad-overlay');
+  if (gp) {
+    gp.classList.toggle('is-active', Boolean(isTouchEnv && !hasNativeTouch));
   }
 
   renderTheaterRecommendations(game);
@@ -744,26 +775,34 @@ function wireControls() {
   });
 
   document.querySelectorAll('.cg-pad-btn').forEach(btn => {
-    const key = btn.getAttribute('data-key');
-    const code = parseInt(btn.getAttribute('data-code') || '0', 10);
     const sendKey = (type) => {
       btn.classList.toggle('is-pressed', type === 'keydown');
+      const key = btn.getAttribute('data-key');
+      const code = parseInt(btn.getAttribute('data-code') || '0', 10);
       const f = document.getElementById('cg-theater-frame');
       const normCode = key === ' ' ? 'Space' : key.length === 1 && /[a-z]/i.test(key) ? 'Key' + key.toUpperCase() : key;
       try {
         if (f && f.contentWindow) {
+          const fSrc = f.getAttribute('src') || '';
+          if (btn.getAttribute('data-mouse') === '1') {
+            f.contentWindow.postMessage({ type: 'og-mouse', eventType: type === 'keydown' ? 'mousedown' : 'mouseup', button: 0 }, '*');
+          }
+          if (fSrc.includes('/api/proxy/')) {
+            if (type === 'keydown') f.contentWindow.focus();
+            f.contentWindow.postMessage({ type: 'og-key', eventType: type, key, code: normCode, keyCode: code }, '*');
+            return;
+          }
           const evInit = { key, code: normCode, keyCode: code, which: code, charCode: type === 'keypress' ? code : 0, bubbles: true, cancelable: true };
           try {
             const iDoc = f.contentDocument;
             if (iDoc) {
               const cvs = iDoc.querySelector('canvas');
               if (type === 'keydown' && cvs && iDoc.activeElement !== cvs) { try { cvs.focus({ preventScroll: true }); } catch (_) {} }
-              if (cvs) cvs.dispatchEvent(new KeyboardEvent(type, evInit));
-              if (iDoc.body) iDoc.body.dispatchEvent(new KeyboardEvent(type, evInit));
-              iDoc.dispatchEvent(new KeyboardEvent(type, evInit));
+              const target = cvs || iDoc.activeElement || iDoc.body || iDoc;
+              target.dispatchEvent(new KeyboardEvent(type, evInit));
+              return;
             }
           } catch (_) {}
-          f.contentWindow.dispatchEvent(new KeyboardEvent(type, evInit));
           f.contentWindow.postMessage({ type: 'og-key', eventType: type, key, code: normCode, keyCode: code }, '*');
         }
       } catch (_) {}

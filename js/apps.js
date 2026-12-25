@@ -13,6 +13,8 @@
     { name: "Grand Theft Auto 2", url: "/apps/gta-2/" },
     { name: "Bully", url: "/apps/bully/" },
     { name: "Midnight Club", url: "/apps/midnight-club/" },
+    { name: "Max Payne", url: "/apps/max-payne/" },
+    { name: "Red Dead", url: "/apps/red-dead/" },
     { name: "Project I.G.I.", url: "/apps/project-igi/" },
     { name: "Minecraft", url: "/apps/minecraft/" },
     { name: "Reborn XP", url: "/apps/reborn-xp/" },

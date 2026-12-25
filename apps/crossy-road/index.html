@@ -216,33 +216,41 @@
     }
 
     window.addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (['ArrowUp', 'KeyW'].includes(e.code)) move(0, -1);
       if (['ArrowDown', 'KeyS'].includes(e.code)) move(0, 1);
       if (['ArrowLeft', 'KeyA'].includes(e.code)) move(-1, 0);
       if (['ArrowRight', 'KeyD'].includes(e.code)) move(1, 0);
     });
 
-    document.getElementById('btn-up').addEventListener('click', () => move(0, -1));
-    document.getElementById('btn-down').addEventListener('click', () => move(0, 1));
-    document.getElementById('btn-left').addEventListener('click', () => move(-1, 0));
-    document.getElementById('btn-right').addEventListener('click', () => move(1, 0));
+    const bindTap = (id, dCol, dRow) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); move(dCol, dRow); });
+    };
+    bindTap('btn-up', 0, -1);
+    bindTap('btn-down', 0, 1);
+    bindTap('btn-left', -1, 0);
+    bindTap('btn-right', 1, 0);
 
-    function update() {
+    function update(dtScale = 1) {
       if (player.dead) return;
 
       const targetX = player.col * GRID + 10;
       const targetY = player.row * GRID + 10;
-      player.x += (targetX - player.x) * 0.3;
-      player.y += (targetY - player.y) * 0.3;
+      const lerpP = 1 - Math.pow(1 - 0.3, dtScale);
+      const lerpC = 1 - Math.pow(1 - 0.1, dtScale);
+      player.x += (targetX - player.x) * lerpP;
+      player.y += (targetY - player.y) * lerpP;
 
       const targetCameraY = (player.row - 8) * GRID;
-      cameraY += (targetCameraY - cameraY) * 0.1;
+      cameraY += (targetCameraY - cameraY) * lerpC;
 
       // Update lane items
       for (let lane of lanes) {
         if (lane.type === 'road' || lane.type === 'river') {
           for (let item of lane.items) {
-            item.x += lane.speed;
+            item.x += lane.speed * dtScale;
             if (lane.speed > 0 && item.x > canvas.width + 60) item.x = -item.w - 20;
             if (lane.speed < 0 && item.x < -item.w - 20) item.x = canvas.width + 20;
 
@@ -325,14 +333,17 @@
       }
     }
 
-    function gameLoop() {
-      update();
+    let lastTime = performance.now();
+    function gameLoop(now = performance.now()) {
+      const dtScale = Math.min(2.5, Math.max(0.25, (now - lastTime) / 16.6667));
+      lastTime = now;
+      update(dtScale);
       render();
       requestAnimationFrame(gameLoop);
     }
 
     initGame();
-    gameLoop();
+    requestAnimationFrame(gameLoop);
   </script>
   <script src="/js/common.js"></script>
 </body>

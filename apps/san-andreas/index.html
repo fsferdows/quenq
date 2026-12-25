@@ -51,40 +51,8 @@
 <meta name="twitter:image" content="https://onlinegames.stream/apps/san-andreas/preview.jpg" />
 <style>
     .app-container {
-        width: 95% !important;
-    }
-    .mirror-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-      justify-content: center;
-      background: #141923;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid #2b3545;
-    }
-    .mirror-btn {
-      background: #202836;
-      color: #e4e9f2;
-      border: 1px solid #3c4a60;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      font-family: inherit;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .mirror-btn:hover { background: #2c374b; border-color: #67e327; color: #fff; }
-    .mirror-btn.active {
-      background: linear-gradient(135deg, #67e327 0%, #22c55e 100%);
-      color: #0b0e17;
-      border-color: transparent;
+      width: 100% !important;
+      margin: 0 auto 14px;
     }
     .sa-compat-banner {
       display: flex;
@@ -92,15 +60,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: linear-gradient(90deg, #121c18 0%, #171c28 100%);
-      border: 1px solid rgba(103, 227, 39, 0.4);
-      border-radius: 8px;
-      padding: 7px 12px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #eef3fb;
+      background: var(--bg-elevated-2);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--label);
     }
-    .sa-compat-banner strong { color: #8bf526; }
+    .sa-compat-banner strong { color: var(--accent-text); }
 
     #app-iframe {
         width: 100% !important;
@@ -232,11 +200,12 @@
       <span id="sa-compat-badge">Checking JSPI &amp; Browser Isolation...</span>
     </div>
     <div class="mirror-bar" id="sa-mirror-bar">
-      <button type="button" class="mirror-btn active" id="sa-btn-orig" data-native="1" data-src="/apps/san-andreas/app/">🎮 Original San Andreas (Chrome / JSPI)</button>
+      <button type="button" class="mirror-btn active" id="sa-btn-orig-smooth" data-native="1" data-fps="30" data-src="/apps/san-andreas/app/?fps=30&amp;lite=1">⚡ Smooth 30 FPS (Anti-Lag / Mobile)</button>
+      <button type="button" class="mirror-btn" id="sa-btn-orig" data-native="1" data-fps="60" data-src="/apps/san-andreas/app/?fps=60">🎮 60 FPS HD (PC / Chrome)</button>
       <button type="button" class="mirror-btn" id="sa-btn-webgl1" data-engine="webgl" data-src="/api/proxy/?cg=mad-town-andreas-mafia-storie">🌐 3D Open World (iPhone / Safari / All Browsers)</button>
-      <button type="button" class="mirror-btn" id="sa-btn-webgl2" data-engine="webgl" data-src="/api/proxy/?cg=free-rally-vice" hidden>🏎️ San Andreas Stunt City</button>
+      <button type="button" class="mirror-btn" id="sa-btn-webgl2" data-engine="webgl" data-src="/api/proxy/?cg=free-rally-vice" hidden>🏎️ Fast 3D Stunt City (Lite)</button>
       <button type="button" class="mirror-btn" id="sa-btn-webgl3" data-engine="webgl" data-src="/api/proxy/?cg=gangster-contract-mafia-wars" hidden>🔫 Gangster Territory Wars</button>
-      <a class="mirror-btn" id="sa-fullmem-link" href="/apps/san-andreas/app/" title="Launch Full-Memory Mode in Current Tab">⛶ Full-Memory Mode (Dedicated Tab)</a>
+      <a class="mirror-btn" id="sa-fullmem-link" href="/apps/san-andreas/app/?fps=30&amp;lite=1" title="Launch Full-Memory Mode in Current Tab">⛶ Full-Memory View</a>
     </div>
     <iframe id="app-iframe" src="about:blank"
         allow="accelerometer; autoplay; bluetooth; camera; clipboard-read; clipboard-write; cross-origin-isolated; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; window-management; xr-spatial-tracking; keyboard-map"
@@ -271,7 +240,7 @@ Fullscreen</a>
                     <li><strong>Cross-Platform Support:</strong> Play with a standard keyboard and mouse on desktop, connect USB or Bluetooth gamepads, or use integrated on-screen touch controls on mobile devices.</li>
                 </ul>
 
-                <p><a href="/blog/ultimate-gta-san-andreas-cheats/" target="_blank"><strong>Looking for Cheats? Click here to view the complete list of all 88 GTA San Andreas cheat codes.</strong></a></p>
+                <p><a href="/blog/ultimate-gta-san-andreas-cheats/"><strong>Looking for Cheats? Click here to view the complete list of all 88 GTA San Andreas cheat codes.</strong></a></p>
             </div>
         </div>
         <div class="cnt-ft"></div>
@@ -528,6 +497,7 @@ Fullscreen</a>
 
       const box = document.getElementById('sa-player-box') || document.querySelector('.app-container');
       const iframe = document.getElementById('app-iframe');
+      const btnOrigSmooth = document.getElementById('sa-btn-orig-smooth');
       const btnOrig = document.getElementById('sa-btn-orig');
       const btnWebgl1 = document.getElementById('sa-btn-webgl1');
       const btnWebgl2 = document.getElementById('sa-btn-webgl2');
@@ -535,6 +505,7 @@ Fullscreen</a>
       const fullMemLink = document.getElementById('sa-fullmem-link');
       const badge = document.getElementById('sa-compat-badge');
       const statusText = document.getElementById('sa-status-text');
+      const lowMem = ('deviceMemory' in navigator) && navigator.deviceMemory <= 4;
 
       function syncTouch(isNative) {
         if (typeof window.__ogSyncTouchControls === 'function') {
@@ -570,13 +541,19 @@ Fullscreen</a>
         document.querySelectorAll('#sa-mirror-bar .mirror-btn[data-src]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         syncTouch(btn.dataset.native === '1');
-        const target = btn.dataset.src || '/apps/san-andreas/app/';
+        const target = btn.dataset.src || '/apps/san-andreas/app/?fps=30&lite=1';
+        if (fullMemLink && !isWebgl) fullMemLink.href = target;
+        if (isWebgl) {
+          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals');
+        } else {
+          iframe.removeAttribute('sandbox');
+        }
         if (iframe.getAttribute('src') !== target) {
           iframe.src = target;
         }
       }
 
-      [btnOrig, btnWebgl1, btnWebgl2, btnWebgl3].forEach(btn => {
+      [btnOrigSmooth, btnOrig, btnWebgl1, btnWebgl2, btnWebgl3].forEach(btn => {
         if (btn) btn.addEventListener('click', () => loadSanAndreas(btn));
       });
 
@@ -590,19 +567,20 @@ Fullscreen</a>
         if (btnWebgl2) btnWebgl2.hidden = false;
         if (btnWebgl3) btnWebgl3.hidden = false;
         if (!hasJSPI) {
+          if (btnOrigSmooth) btnOrigSmooth.hidden = true;
           if (btnOrig) btnOrig.hidden = true;
           if (fullMemLink) {
-            fullMemLink.href = '/api/proxy/?cg=mad-town-andreas-mafia-storie';
-            fullMemLink.target = '_blank';
-            fullMemLink.rel = 'noopener noreferrer';
-            fullMemLink.textContent = '⛶ Open Standalone 3D';
+            fullMemLink.href = '/api/proxy/?cg=free-rally-vice';
+            fullMemLink.removeAttribute('target');
+            fullMemLink.textContent = '⛶ Full-Page 3D View';
           }
           if (badge) badge.textContent = isIOS ? '📱 iPhone / iPad 3D Ready' : '🌐 Safari / Firefox 3D Ready';
           if (statusText) {
-            statusText.innerHTML = '<strong>🌐 San Andreas 3D Open World:</strong> Optimized for iPhone, iPad, Safari &amp; all browsers with zero JSPI requirement and touch controls enabled.';
+            statusText.innerHTML = '<strong>🌐 San Andreas 3D Open World:</strong> Optimized for iPhone, iPad, Safari &amp; all browsers with virtual touch gamepad enabled (tap <em>Fast 3D Stunt City</em> if heavy).';
           }
         } else {
-          if (btnOrig) btnOrig.textContent = '🎮 Switch to Original JSPI Edition';
+          if (btnOrigSmooth) btnOrigSmooth.textContent = '⚡ Switch to Original 30 FPS';
+          if (btnOrig) btnOrig.textContent = '🎮 Switch to Original 60 FPS';
           if (badge) badge.textContent = '🌐 WebGL 3D Edition Active';
           if (statusText) {
             statusText.innerHTML = '<strong>🌐 Fast 3D WebGL Mode:</strong> Instant open-world gameplay. Switch to Original Edition anytime in Chrome/Edge.';
@@ -612,7 +590,7 @@ Fullscreen</a>
       } else if (!hasSAB) {
         if (badge) badge.textContent = '⚠️ Switching to 3D Mode...';
         if (statusText) {
-          statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Use <a href="/apps/san-andreas/?engine=webgl" style="color:#8bf526">3D WebGL Mode</a> or open <em>Full-Memory Mode</em> over HTTPS.';
+          statusText.innerHTML = '<strong>⚠️ Cross-Origin Isolation Blocked:</strong> Use <a href="/apps/san-andreas/?engine=webgl" style="color:#8bf526">3D WebGL Mode</a> or open <em>Full-Memory Tab</em> over HTTPS.';
         }
         loadSanAndreas(btnWebgl1);
       } else if (!hasJSPI) {
@@ -623,10 +601,10 @@ Fullscreen</a>
         loadSanAndreas(btnWebgl1);
       } else {
         if (badge) badge.textContent = isTouch ? '📱 Chrome Mobile + Touch Ready' : '🖥️ Full Engine Ready';
-        if (isTouch && statusText) {
-          statusText.innerHTML = '<strong>⚡ Mobile Touch Ready:</strong> First launch caches 78 MB (30 MB engine + 48 MB assets). For maximum phone RAM, tap <em>Full-Memory Mode</em>.';
+        if ((isTouch || lowMem) && statusText) {
+          statusText.innerHTML = '<strong>⚡ Smooth 30 FPS Active:</strong> Native resolution scaling + MSAA off for lag-free play. For max phone RAM, tap <em>Full-Memory Tab</em>.';
         }
-        loadSanAndreas(btnOrig);
+        loadSanAndreas((isTouch || lowMem) ? btnOrigSmooth : btnOrig);
       }
     })();
   </script>

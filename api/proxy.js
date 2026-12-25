@@ -237,12 +237,15 @@ module.exports = async (req, res) => {
       html = html.replace(/window\.location\.replace\(["']https:\/\/quenq\.com[^"']*["']\)/g, 'void 0');
     }
 
-    // CrazyGames embedding unblock, mobile friendliness unlock, redirect suppression & referrer spoofing
+    // CrazyGames embedding unblock, mobile friendliness unlock, ad/redirect suppression & referrer spoofing
     if (isCrazyGames) {
       html = html.replace(/"disableEmbedding":\s*true/g, '"disableEmbedding":false');
       html = html.replace(/"forceEmbeddedExternally":\s*true/g, '"forceEmbeddedExternally":false');
+      html = html.replace(/"hasMidroll":\s*true/g, '"hasMidroll":false');
+      html = html.replace(/"hasRewarded":\s*true/g, '"hasRewarded":false');
+      html = html.replace(/"hasInGameBanner":\s*true/g, '"hasInGameBanner":false');
       html = html.replace(/"apsStorageType":\s*"aps"/g, '"apsStorageType":"local"');
-      html = html.replace(/"loaderOptions"\s*:\s*\{([^}]*?)"url"\s*:\s*"(https:\/\/[^"]+\.crazygames\.com\/[^"]+)"/g, (_, pre, u) => `"loaderOptions":{${pre}"url":"https://onlinegames.stream/api/proxy/?url=${encodeURIComponent(u)}"`);
+      html = html.replace(/"loaderOptions"\s*:\s*\{([^}]*?)"url"\s*:\s*"(https:\/\/[^"]+\.crazygames\.com\/[^"]+)"/g, (_, pre, u) => `"loaderOptions":{${pre}"url":"/api/proxy/?url=${encodeURIComponent(u)}"`);
       html = html.replace(/"(?:androidFriendly|iosFriendly|chromebookFriendly|safariFriendly|iosAppFriendly|androidAppFriendly|tabletFriendly|mobileFriendly)":\s*false/g, (m) => m.replace(/false$/, 'true'));
       html = html.replace(/"showAdOnExternal":\s*"ALWAYS"/g, '"showAdOnExternal":"DEFAULT"');
       html = html.replace(/"gameLink":\s*"https:\/\/[^"]+"/g, '"gameLink":"#"');
@@ -252,7 +255,7 @@ module.exports = async (req, res) => {
       html = html.replace(/top\.location/g, 'window.location');
       html = html.replace(
         /var\s+options\s*=\s*\{/g,
-        'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"androidFriendly":true,"iosFriendly":true,"chromebookFriendly":true,"safariFriendly":true,"iosAppFriendly":true,"androidAppFriendly":true,"tabletFriendly":true,"mobileFriendly":true,"showAdOnExternal":"DEFAULT","gameLink":"#","categoryLink":"#",'
+        'var options = {"forceEmbeddedExternally":false,"disableEmbedding":false,"hasMidroll":false,"hasRewarded":false,"hasInGameBanner":false,"androidFriendly":true,"iosFriendly":true,"chromebookFriendly":true,"safariFriendly":true,"iosAppFriendly":true,"androidAppFriendly":true,"tabletFriendly":true,"mobileFriendly":true,"showAdOnExternal":"DEFAULT","gameLink":"#","categoryLink":"#",'
       );
       const cgOverride = `
       <script>
@@ -263,37 +266,56 @@ module.exports = async (req, res) => {
               configurable: true
             });
           } catch(e) {}
+          try {
+            var _isTouchEnv = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            var _rawDpr = window.devicePixelRatio || 1;
+            var _maxDpr = _isTouchEnv ? (window.innerWidth <= 900 ? 1 : 1.25) : 1.5;
+            if (_rawDpr > _maxDpr) {
+              Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function() { return _maxDpr; } });
+            }
+          } catch(e) {}
+          try {
+            var _ul = null;
+            function patchUnityLoader(ul) {
+              if (!ul || ul.__ogPatched) return;
+              ul.__ogPatched = true;
+              try {
+                if (ul.SystemInfo) ul.SystemInfo.mobile = false;
+                var origCompat = ul.compatibilityCheck;
+                if (typeof origCompat === 'function') {
+                  ul.compatibilityCheck = function(inst, ok, err) {
+                    try { if (ul.SystemInfo) ul.SystemInfo.mobile = false; } catch(_) {}
+                    if (ul.SystemInfo && ul.SystemInfo.hasWebGL) {
+                      try { return ok(); } catch(_) {}
+                    }
+                    return origCompat.apply(this, arguments);
+                  };
+                }
+              } catch(_) {}
+            }
+            Object.defineProperty(window, 'UnityLoader', {
+              configurable: true, enumerable: true,
+              get: function() { return _ul; },
+              set: function(val) { _ul = val; patchUnityLoader(val); }
+            });
+          } catch(e) {}
           if (window.czyVariables) {
             window.czyVariables.forceEmbeddedExternally = false;
           }
-          // Neutralize window.location and window.open redirects to crazygames/quenq
-          try {
-            var origReplace = window.location.replace;
-            window.location.replace = function(url) {
-              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
-                console.warn('[Proxy] Neutralized redirect to:', url);
-                return;
-              }
-              return origReplace.apply(this, arguments);
-            };
-            var origAssign = window.location.assign;
-            window.location.assign = function(url) {
-              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
-                console.warn('[Proxy] Neutralized assign to:', url);
-                return;
-              }
-              return origAssign.apply(this, arguments);
-            };
-            var origOpen = window.open;
-            window.open = function(url) {
-              if (typeof url === 'string' && (url.includes('crazygames.com') || url.includes('quenq.com'))) {
-                console.warn('[Proxy] Neutralized window.open to:', url);
-                return null;
-              }
-              return origOpen.apply(this, arguments);
-            };
-          } catch(e) {}
           var _cg = null;
+          function stubCgSdk(sdk) {
+            if (!sdk || sdk.__ogStubbed) return;
+            sdk.__ogStubbed = true;
+            try {
+              if (sdk.ad && typeof sdk.ad.requestAd === 'function') {
+                sdk.ad.requestAd = function(_type, cbs) {
+                  try { cbs && cbs.adStarted && cbs.adStarted(); } catch(_) {}
+                  setTimeout(function() { try { cbs && cbs.adFinished && cbs.adFinished(); } catch(_) {} }, 30);
+                  return Promise.resolve();
+                };
+              }
+            } catch(_) {}
+          }
           try {
             Object.defineProperty(window, 'Crazygames', {
               configurable: true,
@@ -301,12 +323,16 @@ module.exports = async (req, res) => {
               get: function() { return _cg; },
               set: function(val) {
                 _cg = val;
+                if (val && val.SDK) stubCgSdk(val.SDK);
                 if (val && val.load) {
                   var rawLoad = val.load;
                   val.load = function(opts) {
                     if (opts) {
                       opts.disableEmbedding = false;
                       opts.forceEmbeddedExternally = false;
+                      opts.hasMidroll = false;
+                      opts.hasRewarded = false;
+                      opts.hasInGameBanner = false;
                       opts.androidFriendly = true;
                       opts.iosFriendly = true;
                       opts.chromebookFriendly = true;
@@ -343,35 +369,63 @@ module.exports = async (req, res) => {
               window.options.apsStorageType = 'local';
             }
           });
-          // Auto-dismiss any upstream APS offline prompt immediately
+          // Auto-dismiss any upstream APS offline prompt or Unity mobile warning immediately
           var __apsTimer = setInterval(function() {
             var btns = document.querySelectorAll('button');
             for (var i = 0; i < btns.length; i++) {
-              if (/continue offline/i.test(btns[i].textContent || '')) {
+              var txt = (btns[i].textContent || '').trim();
+              if (/continue offline/i.test(txt)) {
                 btns[i].click();
                 clearInterval(__apsTimer);
                 break;
               }
+              if (/^(ok|continue)$/i.test(txt)) {
+                var box = btns[i].closest('div');
+                var ctxText = (box && box.parentElement ? box.parentElement.textContent : '') || '';
+                if (/not currently supported|mobile|browser is not/i.test(ctxText)) {
+                  btns[i].click();
+                }
+              }
             }
           }, 300);
           setTimeout(function() { clearInterval(__apsTimer); }, 30000);
-          // Accept virtual gamepad key messages from parent player shell & forward to nested game-iframe
+          // Accept virtual gamepad key & mouse messages from parent player shell & forward to nested game-iframe
           window.addEventListener('message', function(ev) {
             var d = ev && ev.data;
-            if (!d || d.type !== 'og-key') return;
+            if (!d) return;
+            if (d.type === 'og-mouse') {
+              var nestedM = document.querySelectorAll('iframe');
+              for (var m = 0; m < nestedM.length; m++) {
+                try { if (nestedM[m].contentWindow) nestedM[m].contentWindow.postMessage(d, '*'); } catch(_) {}
+              }
+              var mCvs = document.querySelector('canvas');
+              if (mCvs) {
+                var r = mCvs.getBoundingClientRect();
+                var cx = Math.round(r.left + r.width / 2);
+                var cy = Math.round(r.top + r.height / 2);
+                var mInit = { bubbles: true, cancelable: true, clientX: cx, clientY: cy, button: d.button || 0, buttons: d.eventType === 'mouseup' ? 0 : 1 };
+                try { mCvs.focus({ preventScroll: true }); } catch(_) {}
+                try { mCvs.dispatchEvent(new MouseEvent(d.eventType || 'mousedown', mInit)); } catch(_) {}
+                if (d.eventType === 'mouseup') { try { mCvs.dispatchEvent(new MouseEvent('click', mInit)); } catch(_) {} }
+              }
+              return;
+            }
+            if (d.type !== 'og-key') return;
             var nested = document.querySelectorAll('iframe');
             for (var j = 0; j < nested.length; j++) {
               try { if (nested[j].contentWindow) nested[j].contentWindow.postMessage(d, '*'); } catch(_) {}
             }
-            var init = { key: d.key, code: d.code || d.key, keyCode: d.keyCode || 0, which: d.keyCode || 0, charCode: d.eventType === 'keypress' ? (d.keyCode || 0) : 0, bubbles: true, cancelable: true };
+            var kc = d.keyCode || 0;
+            var init = { key: d.key, code: d.code || d.key, keyCode: kc, which: kc, charCode: d.eventType === 'keypress' ? kc : 0, bubbles: true, cancelable: true };
             var cvs = document.querySelector('canvas');
             if (d.eventType === 'keydown' && cvs && document.activeElement !== cvs) { try { cvs.focus({ preventScroll: true }); } catch(_) {} }
-            var targets = [cvs, document.activeElement, document.body, document, window];
-            for (var i = 0; i < targets.length; i++) {
-              var t = targets[i];
-              if (!t || typeof t.dispatchEvent !== 'function') continue;
-              try { t.dispatchEvent(new KeyboardEvent(d.eventType, init)); } catch(_) {}
-            }
+            var evObj = new KeyboardEvent(d.eventType, init);
+            try {
+              if (evObj.keyCode !== kc) Object.defineProperty(evObj, 'keyCode', { get: function() { return kc; } });
+              if (evObj.which !== kc) Object.defineProperty(evObj, 'which', { get: function() { return kc; } });
+            } catch(_) {}
+            var target = cvs || document.activeElement || document.body || document;
+            try { target.dispatchEvent(evObj); } catch(_) {}
           });
           var TARGET_URL = ${JSON.stringify(customUrl ? targetUrl : '')};
           if (TARGET_URL) {
@@ -445,6 +499,57 @@ module.exports = async (req, res) => {
       </style>`;
       html = html.replace(/<head[^>]*>/, `$&${cgOverride}`);
     }
+
+    // Apply universal anti-external-redirect & anti-popup lock to ALL proxied embeds
+    const navLock = `
+      <script>
+        (function() {
+          try {
+            var isExternalUrl = function(u) {
+              if (typeof u !== 'string' || !u) return false;
+              if (u.startsWith('/') || u.startsWith('#') || u.startsWith('blob:') || u.startsWith('data:') || u.startsWith('about:')) return false;
+              try {
+                var parsed = new URL(u, window.location.href);
+                if (parsed.hostname === window.location.hostname || parsed.hostname.endsWith('.onlinegames.stream')) return false;
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'javascript:';
+              } catch(_) { return false; }
+            };
+            var stubWin = { closed: false, focus: function(){}, blur: function(){}, close: function(){}, postMessage: function(){}, location: { href: 'about:blank', replace: function(){}, assign: function(){} } };
+            var origReplace = window.location.replace;
+            window.location.replace = function(u) { if (!isExternalUrl(u)) return origReplace.apply(this, arguments); };
+            var origAssign = window.location.assign;
+            window.location.assign = function(u) { if (!isExternalUrl(u)) return origAssign.apply(this, arguments); };
+            var blockedOpen = function() { return stubWin; };
+            window.open = blockedOpen;
+            if (window.Window && window.Window.prototype) {
+              try { window.Window.prototype.open = blockedOpen; } catch(_) {}
+            }
+            var origAnchorClick = HTMLAnchorElement.prototype.click;
+            HTMLAnchorElement.prototype.click = function() {
+              var href = this.getAttribute('href') || '';
+              var tgt = (this.getAttribute('target') || '').toLowerCase();
+              if (tgt === '_blank' || isExternalUrl(href)) return;
+              return origAnchorClick.apply(this, arguments);
+            };
+            var stopPopup = function(ev) {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+              if (!a) return;
+              var href = a.getAttribute('href') || '';
+              var tgt = (a.getAttribute('target') || '').toLowerCase();
+              if (tgt === '_blank' || isExternalUrl(href)) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                ev.stopImmediatePropagation();
+              }
+            };
+            document.addEventListener('click', stopPopup, true);
+            document.addEventListener('auxclick', stopPopup, true);
+          } catch(e) {}
+        })();
+      </script>`;
+    html = html.replace(/<meta[^>]*http-equiv=["']refresh["'][^>]*>/gi, '');
+    html = html.replace(/(<base[^>]*)\btarget=["'][^"']*["']/gi, '$1');
+    html = html.replace(/<head[^>]*>/i, (m) => `${m}${navLock}`);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
